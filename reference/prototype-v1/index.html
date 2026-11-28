@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penyiap Berkas Pelantikan PSPPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tenang, jelas, seperti petugas loket yang teliti — memberi tahu apa yang salah dan langsung membetulkannya.
+IDEA: map berkas pendaftaran dengan label obat: tiap berkas punya kotak status lolos / perbaiki / cek sendiri.
+PICTURE: perbandingan foto sebelum–sesudah dengan garis bantu proporsi wajah adalah gambar utamanya.
+COLOUR and TYPE: putih, hijau zamrud #00a86b untuk lolos, merah muda #ffd6e0 untuk perbaikan, hitam; Schibsted Grotesk.
+LAYOUT: satu kolom tenang; empat langkah bertumpuk; ringkasan "Siap unggah" lengket di bawah pada layar lebar.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#eef5f1);--mute:light-dark(#4b5751,#a7b8af);
+--line:light-dark(#d9e2dd,#1f3a2d);--card:light-dark(#f6f9f7,#0a2117);
+--ok:#00a86b;--okbg:light-dark(#dff5ec,#073824);--okink:light-dark(#00593a,#7fe0b8);
+--bad:light-dark(#b3133c,#ff8fab);--badbg:light-dark(#ffd6e0,#3a0d1a);
+--warn:light-dark(#7a5200,#ffd27a);--warnbg:light-dark(#fff1cc,#33270a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+header.band{background:var(--ok);color:#fff;padding-bottom:28px}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+header p{margin:0;max-width:62ch;font-size:17px}
+.priv{display:inline-block;margin-top:16px;background:#ffd6e0;color:#3a0d1a;padding:6px 12px;border-radius:6px;font-size:14px;font-weight:500}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:18px 0 8px}
+.step{border-top:2px solid var(--ink);padding-top:18px;margin-top:34px}
+.step>p.lead{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:var(--card)}
+.drop:focus-within,.drop:hover{border-color:var(--ok)}
+.drop input{display:block;margin:10px auto 0;font:inherit;max-width:100%}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pane h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:500}
+.pane canvas{width:100%;height:auto;display:block;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:4px}
+.res{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.res li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:8px;font-size:15px}
+.res b{display:block}
+.res .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap;margin-top:2px}
+.ok{background:var(--okbg)}.ok .tag{background:var(--ok);color:#fff}
+.bad{background:var(--badbg)}.bad .tag{background:var(--bad);color:#fff}
+.warn{background:var(--warnbg)}.warn .tag{background:var(--warn);color:var(--bg)}
+.info{background:var(--card)}.info .tag{background:var(--mute);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px}
+label.f{display:block;font-weight:500;font-size:15px}
+label.f small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+input[type=text],input[type=date],select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:4px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.v{font-weight:700;overflow-wrap:anywhere}
+td .note{display:block;font-weight:400;font-size:13px;margin-top:2px}
+td .note.bad{color:var(--bad);background:none}td .note.warn{color:var(--warn);background:none}td .note.ok{color:var(--okink);background:none}
+.cp{min-height:36px;padding:0 12px;font-size:14px}
+.checks{display:grid;gap:6px;margin-top:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--card);cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card)}
+.doc h3{margin:0 0 6px}.doc input[type=file]{font:inherit;font-size:14px;width:100%}
+.doc .msg{font-size:14px;margin-top:8px}
+.summary{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);margin-top:40px}
+.summary .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px)}
+.stamp{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1}
+.stamp.ready{color:var(--ok)}.stamp.notyet{color:var(--bad)}
+.counts{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.counts b{color:var(--ink)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ok);border-radius:50%;animation:r 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+details{margin-top:14px}summary{cursor:pointer;font-weight:500}
+.tol{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.tol input{accent-color:var(--ok)}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:700px){.pair,.grid,.docs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-weight:400;font-size:13px}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Siapkan berkas pelantikan sebelum diunggah ke SIMASTER</h1>
+    <p>Alat ini merapikan foto, isian biodata, dan berkas pendukung sesuai panduan pendaftaran pelantikan calon insinyur FT UGM. Hasilnya bisa langsung diunggah atau disalin, jadi kamu tidak perlu mengerjakannya dua kali.</p>
+    <span class="priv">Semua berkas diproses di perangkatmu dan tidak dikirim ke mana pun.</span>
+  </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+<div class="wrap">
+
+<section class="step" id="foto">
+  <h2>1. Foto formal</h2>
+  <p class="lead">Masukkan foto apa adanya. Alat mengganti latar yang hampir putih menjadi #FFFFFF, memotong ke rasio 3:4 dengan proporsi wajah 25–30%, lalu menyimpannya sebagai JPG di bawah 2 MB.</p>
+  <label class="drop">Pilih atau seret foto (JPG/PNG)
+    <input type="file" id="fotoIn" accept="image/jpeg,image/png,image/webp">
+  </label>
+  <p id="fotoStatus" class="lead" style="margin-top:10px"></p>
+  <div class="pair" id="fotoPair" hidden>
+    <div class="pane"><h4 id="capBefore">Sebelum</h4><canvas id="cvBefore"></canvas></div>
+    <div class="pane"><h4 id="capAfter">Sesudah (siap unggah)</h4><canvas id="cvAfter"></canvas></div>
+  </div>
+  <div class="row" id="fotoActions" hidden>
+    <button class="primary" id="dlFoto">Simpan foto hasil (.jpg)</button>
+    <label class="tol"><input type="checkbox" id="guides" checked> Tampilkan garis bantu</label>
+  </div>
+  <ul class="res" id="fotoRes"></ul>
+  <details id="fotoAdv" hidden>
+    <summary>Pengaturan lanjutan</summary>
+    <div class="tol" style="margin-top:10px">
+      <label for="tolIn">Toleransi latar (makin besar, makin banyak abu-abu muda yang dianggap latar)</label>
+      <input type="range" id="tolIn" min="10" max="70" step="1" value="40"><span id="tolOut">40</span>
+      <button id="reproc" class="cp">Proses ulang</button>
+    </div>
+  </details>
+  <h3>Cek sendiri (belum bisa dinilai otomatis)</h3>
+  <div class="checks" id="fotoChecks"></div>
+</section>
+
+<section class="step" id="biodata">
+  <h2>2. Isian biodata</h2>
+  <p class="lead">Ketik sekali persis seperti di ijazah S1. Alat merapikan formatnya, lalu kamu tinggal menyalin tiap isian ke SIMASTER.</p>
+  <div class="grid">
+    <label class="f">Nama lengkap<small>Seperti tertulis di ijazah S1</small><input type="text" id="bNama" autocomplete="off" placeholder="JONI ISKANDAR, S.T."></label>
+    <label class="f">Tempat lahir<small>Seperti di ijazah S1, ditulis lengkap</small><input type="text" id="bTempat" autocomplete="off" placeholder="bandar lampung"></label>
+    <label class="f">Tanggal lahir<small>Sesuai ijazah S1</small><input type="date" id="bTgl"></label>
+    <label class="f">NIK<small>Sesuai KTP</small><input type="text" id="bNik" inputmode="numeric" autocomplete="off" placeholder="3471012304950001"></label>
+    <label class="f">Kewarganegaraan<select id="bWn"><option value="WNI">WNI</option><option value="WNA">WNA</option></select></label>
+    <label class="f">Nomor paspor<small>Hanya untuk WNA</small><input type="text" id="bPaspor" autocomplete="off"></label>
+    <label class="f" style="grid-column:1/-1">Tautan LinkedIn<small>Profil pribadimu</small><input type="text" id="bLi" autocomplete="off" placeholder="linkedin.com/in/joni-iskandar"></label>
+  </div>
+  <table class="stack" id="bTable">
+    <thead><tr><th>Isian SIMASTER</th><th>Siap disalin</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="row"><button id="cpAll">Salin semua sebagai kartu data</button><button id="dlCard">Simpan kartu data (.txt)</button></div>
+</section>
+
+<section class="step" id="berkas">
+  <h2>3. Berkas pendukung</h2>
+  <p class="lead">Alat memeriksa jenis dan ukuran file. Isi dokumennya tetap kamu pastikan sendiri lewat daftar centang.</p>
+  <div class="docs" id="docs"></div>
+</section>
+
+<section class="step" id="unggah">
+  <h2>4. Langkah unggah di SIMASTER</h2>
+  <p class="lead">Kesalahan yang sering terjadi: berkas sudah diunggah ke DMS, tetapi belum dipanggil di biodata atau belum disimpan, sehingga verifikator tetap melihat berkas lama.</p>
+  <div class="checks" id="upChecks"></div>
+</section>
+
+<footer class="step">
+  <p>Ketentuan mengacu pada panduan input dokumen pendaftaran pelantikan calon insinyur FT UGM (2026) dan catatan verifikator. Alat ini membantu persiapan; keputusan akhir tetap ada pada verifikator Fakultas dan DPP UGM. Prototipe Perancangan Terpadu Kelompok 7.</p>
+</footer>
+</div>
+</main>
+
+<div class="summary"><div class="wrap">
+  <div><div class="stamp notyet" id="stamp">Belum siap unggah</div><div class="counts" id="counts"></div></div>
+  <button id="toTop" class="cp">Lihat butir yang belum beres</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lib/face-api.js"></script>
+<script src="model/tiny_face_detector.js"></script>
+<script>
+{
+const CFG = {
+  faceMin: 0.25, faceMax: 0.30, faceTarget: 0.275,
+  anchorInHead: 0.85,
+  outW: 1200, outH: 1600,
+  maxBytes: 2 * 1024 * 1024,
+  whitePass: 0.98,
+  topMarginMin: 0.04,
+  docMaxBytes: 2 * 1024 * 1024
+};
+const PROV = ['aceh','sumatera utara','sumatera barat','riau','jambi','sumatera selatan','bengkulu','lampung','kepulauan bangka belitung','bangka belitung','kepulauan riau','dki jakarta','jawa barat','jawa tengah','di yogyakarta','daerah istimewa yogyakarta','jawa timur','banten','bali','nusa tenggara barat','nusa tenggara timur','ntb','ntt','kalimantan barat','kalimantan tengah','kalimantan selatan','kalimantan timur','kalimantan utara','sulawesi utara','sulawesi tengah','sulawesi selatan','sulawesi tenggara','gorontalo','sulawesi barat','maluku','maluku utara','papua','papua barat','papua selatan','papua tengah','papua pegunungan','papua barat daya'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = { foto: [], bio: [], docs: {}, checks: {} };
+
+let dl = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); } catch (e) {}
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); }
+async function saveFile(name, data) {
+  if (dl) {
+    try { await dl.save({ filename: name, data }); toast('File disimpan'); return; }
+    catch (e) { if (e && e.code === 'declined') { toast('Penyimpanan dibatalkan'); return; } }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function copyText(s) {
+  try { await navigator.clipboard.writeText(s); toast('Disalin'); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Disalin'); } catch (_) { toast('Salin manual: tekan dan tahan teksnya'); } ta.remove(); }
+}
+function li(kind, title, detail) {
+  const tag = { ok: 'Lolos', bad: 'Perbaiki', warn: 'Perhatikan', info: 'Info' }[kind];
+  return `<li class="${kind}"><span class="tag">${tag}</span><span><b>${esc(title)}</b>${detail ? esc(detail) : ''}</span></li>`;
+}
+
+/* ---------- 1. FOTO ---------- */
+let modelReady = null;
+function loadModel() {
+  if (!modelReady) modelReady = (async () => {
+    if (typeof faceapi === 'undefined') throw new Error('Pustaka deteksi wajah gagal dimuat');
+    try { await faceapi.tf.setBackend('webgl'); } catch (e) { await faceapi.tf.setBackend('cpu'); }
+    await faceapi.tf.ready();
+    const M = window.TFD_MODEL; if (!M) throw new Error('Model deteksi wajah gagal dimuat');
+    const bin = Uint8Array.from(atob(M.b64), c => c.charCodeAt(0));
+    const wm = faceapi.tf.io.decodeWeights(bin.buffer, M.manifest[0].weights);
+    await faceapi.nets.tinyFaceDetector.loadFromWeightMap(wm);
+  })();
+  return modelReady;
+}
+loadModel().catch(() => {});
+
+let src = null, lastOut = null, lastBlob = null, lastGeo = null;
+
+function isBgPx(d, i, tol) {
+  const r = d[i], g = d[i + 1], b = d[i + 2];
+  const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+  return mn >= 255 - tol * 1.6 && (mx - mn) <= tol * 0.7;
+}
+function floodBg(img, W, H, tol, protect, seedSidesTo) {
+  const d = img.data, mask = new Uint8Array(W * H), stack = new Int32Array(W * H);
+  let sp = 0;
+  const push = (x, y) => { const p = y * W + x; if (mask[p]) return; if (protect && x >= protect.x0 && x <= protect.x1 && y >= protect.y0 && y <= protect.y1) return; if (!isBgPx(d, p * 4, tol)) return; mask[p] = 1; stack[sp++] = p; };
+  for (let x = 0; x < W; x++) push(x, 0);
+  const ys = Math.floor(H * seedSidesTo);
+  for (let y = 0; y < ys; y++) { push(0, y); push(W - 1, y); }
+  while (sp) {
+    const p = stack[--sp], x = p % W, y = (p / W) | 0;
+    if (x > 0) push(x - 1, y); if (x < W - 1) push(x + 1, y);
+    if (y > 0) push(x, y - 1); if (y < H - 1) push(x, y + 1);
+  }
+  return mask;
+}
+function erode(m, W, H, r) {
+  const a = new Uint8Array(m.length), b = new Uint8Array(m.length);
+  for (let y = 0; y < H; y++) { let run = 0; for (let x = 0; x < W; x++) { const p = y * W + x; run = m[p] ? run + 1 : 0; a[p] = run > 2 * r ? 1 : 0; } }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x; if (a[p]) for (let k = 0; k <= 2 * r && x - k >= 0; k++) b[p - k] = 1; }
+  a.fill(0);
+  for (let x = 0; x < W; x++) { let run = 0; for (let y = 0; y < H; y++) { const p = y * W + x; run = b[p] ? run + 1 : 0; if (run > 2 * r) for (let k = 0; k <= 2 * r; k++) a[p - k * W] = 1; } }
+  return a;
+}
+function bgStats(img, mask) {
+  const d = img.data; let n = 0, white = 0, sr = 0, sg = 0, sb = 0; const freq = new Map();
+  for (let p = 0; p < mask.length; p++) if (mask[p]) {
+    n++; const i = p * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+    if (r === 255 && g === 255 && b === 255) white++; else { const k = (r << 16) | (g << 8) | b; if (freq.size < 50000 || freq.has(k)) freq.set(k, (freq.get(k) || 0) + 1); }
+    sr += r; sg += g; sb += b;
+  }
+  let top = null, tc = 0; for (const [k, c] of freq) if (c > tc) { tc = c; top = k; }
+  const hex = v => '#' + v.toString(16).padStart(6, '0').toUpperCase();
+  return { n, whiteFrac: n ? white / n : 0, mode: top === null ? '#FFFFFF' : hex(top), mean: n ? [sr / n, sg / n, sb / n] : [0, 0, 0] };
+}
+function sharpness(img, W, box) {
+  const d = img.data; let s = 0, s2 = 0, n = 0;
+  const x0 = Math.max(1, box.x | 0), x1 = Math.min(W - 2, (box.x + box.w) | 0), y0 = Math.max(1, box.y | 0), y1 = Math.min(img.height - 2, (box.y + box.h) | 0);
+  const g = (x, y) => { const i = (y * W + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const L = 4 * g(x, y) - g(x - 1, y) - g(x + 1, y) - g(x, y - 1) - g(x, y + 1); s += L; s2 += L * L; n++; }
+  return n ? s2 / n - (s / n) ** 2 : 0;
+}
+function colorfulness(img, W, box) {
+  const d = img.data; let s = 0, n = 0;
+  for (let y = box.y | 0; y < (box.y + box.h) | 0; y += 3) for (let x = box.x | 0; x < (box.x + box.w) | 0; x += 3) { const i = (y * W + x) * 4; s += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); n++; }
+  return n ? s / n : 0;
+}
+
+async function detect(canvas) {
+  await loadModel();
+  const scale = Math.min(1, 800 / Math.max(canvas.width, canvas.height));
+  const c = document.createElement('canvas'); c.width = Math.round(canvas.width * scale); c.height = Math.round(canvas.height * scale);
+  c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  const dets = await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.35 }));
+  return dets.map(d => ({ x: d.box.x / scale, y: d.box.y / scale, w: d.box.width / scale, h: d.box.height / scale, score: d.score })).sort((a, b) => b.w * b.h - a.w * a.h);
+}
+
+async function processFoto(file) {
+  const tol = +$('tolIn').value;
+  $('fotoStatus').innerHTML = '<span class="spin"></span>Memproses foto…';
+  $('fotoRes').innerHTML = '';
+  const res = [];
+  try {
+    if (!src || src.file !== file) {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      src = { file, canvas: c, origW: bmp.width, origH: bmp.height, faces: await detect(c) };
+    }
+    const { canvas: sc, faces } = src, W = sc.width, H = sc.height;
+    const sctx = sc.getContext('2d', { willReadFrequently: true });
+    const simg = sctx.getImageData(0, 0, W, H);
+    if (!faces.length) {
+      res.push(li('bad', 'Wajah tidak terdeteksi.', ' Gunakan foto menghadap depan dengan pencahayaan cukup, tanpa masker atau kacamata hitam.'));
+      drawBefore(sc, null); $('fotoPair').hidden = false; $('cvAfter').width = 1; $('fotoActions').hidden = true;
+      finishFoto(res, 1, 0); return;
+    }
+    const f = faces[0];
+    if (faces.length > 1) res.push(li('warn', 'Terdeteksi lebih dari satu wajah.', ' Alat memakai wajah terbesar. Pastikan hanya kamu yang ada di foto.'));
+
+    const prot = { x0: f.x + f.w * 0.08, x1: f.x + f.w * 0.92, y0: f.y + f.h * 0.05, y1: f.y + f.h };
+    const m0 = floodBg(simg, W, H, tol, prot, 0.75);
+    const st0 = bgStats(simg, m0);
+        const borderLight = (() => { let n = 0, k = 0; for (let x = 0; x < W; x += 4) { k++; if (m0[x]) n++; } return k ? n / k : 0; })();
+
+    let headTop = -1;
+    if (borderLight >= 0.5) {
+      const x0 = Math.round(f.x + f.w * 0.3), x1 = Math.round(f.x + f.w * 0.7);
+      for (let y = 0; y < f.y && headTop < 0; y++) { let fg = 0; for (let x = x0; x < x1; x++) if (!m0[y * W + x]) fg++; if (fg > (x1 - x0) * 0.3) headTop = y; }
+    }
+    const headEst = headTop < 0;
+    if (headEst) headTop = Math.max(0, f.y - f.h * 0.3);
+    const chin = f.y + f.h, headH = chin - headTop;
+    const ratio0 = headH / H;
+    const Hc = headH / CFG.faceTarget, Wc = Hc * 0.75;
+    const cx = f.x + f.w / 2;
+    const anchorY = headTop + CFG.anchorInHead * headH;
+    const crop = { x: cx - Wc / 2, y: anchorY - 0.5 * Hc, w: Wc, h: Hc };
+    const padBottom = crop.y + crop.h - H, padTop = -crop.y;
+    const out = document.createElement('canvas'); out.width = CFG.outW; out.height = CFG.outH;
+    const oc = out.getContext('2d', { willReadFrequently: true });
+    oc.fillStyle = '#ffffff'; oc.fillRect(0, 0, out.width, out.height);
+    oc.imageSmoothingQuality = 'high';
+    oc.drawImage(sc, crop.x, crop.y, crop.w, crop.h, 0, 0, out.width, out.height);
+    const sx = out.width / crop.w;
+    const fo = { x: (f.x - crop.x) * sx, y: (f.y - crop.y) * sx, w: f.w * sx, h: f.h * sx };
+    const ho = { top: (headTop - crop.y) * sx, chin: (chin - crop.y) * sx };
+    let oimg = oc.getImageData(0, 0, out.width, out.height);
+    const oprot = { x0: fo.x + fo.w * 0.08, x1: fo.x + fo.w * 0.92, y0: fo.y + fo.h * 0.05, y1: fo.y + fo.h };
+    const m1 = floodBg(oimg, out.width, out.height, tol, oprot, 0.75);
+    const d = oimg.data;
+    for (let p = 0; p < m1.length; p++) if (m1[p]) { const i = p * 4; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = 255; }
+    const OW = out.width, OH = out.height;
+    for (let y = 1; y < OH - 1; y++) for (let x = 1; x < OW - 1; x++) {
+      const p = y * OW + x; if (m1[p]) continue;
+      if (m1[p - 1] || m1[p + 1] || m1[p - OW] || m1[p + OW]) { const i = p * 4; if (isBgPx(d, i, tol * 1.4)) { d[i] = (d[i] + 255) >> 1; d[i + 1] = (d[i + 1] + 255) >> 1; d[i + 2] = (d[i + 2] + 255) >> 1; } }
+    }
+    oc.putImageData(oimg, 0, 0);
+
+    let q = 0.95, blob = await new Promise(r => out.toBlob(r, 'image/jpeg', q));
+    while (blob.size > CFG.maxBytes && q > 0.5) { q -= 0.07; blob = await new Promise(r => out.toBlob(r, 'image/jpeg', q)); }
+    const back = await createImageBitmap(blob);
+    const vc = document.createElement('canvas'); vc.width = OW; vc.height = OH;
+    const vctx = vc.getContext('2d', { willReadFrequently: true }); vctx.drawImage(back, 0, 0);
+    const vimg = vctx.getImageData(0, 0, OW, OH);
+    const st1 = bgStats(vimg, erode(m1, OW, OH, 6));
+    const ratio1 = (ho.chin - ho.top) / OH;
+
+    const rowY = Math.round(OH * 0.93); let leftBg = 0, rightBg = 0;
+    for (let x = 0; x < OW * 0.06; x++) { if (m1[rowY * OW + x]) leftBg++; if (m1[rowY * OW + OW - 1 - x]) rightBg++; }
+    const shouldersInside = leftBg > OW * 0.03 && rightBg > OW * 0.03;
+    let topRow = 0;
+    outer: for (let y = 0; y < OH; y++) { for (let x = Math.round(OW * 0.3); x < OW * 0.7; x += 2) if (!m1[y * OW + x]) { topRow = y; break outer; } }
+    const topMargin = topRow / OH;
+    const sharp = sharpness(simg, W, f), colorful = colorfulness(simg, W, f);
+
+    lastOut = out; lastBlob = blob; lastGeo = { fo, ho, OW, OH, f };
+    drawBefore(sc, f);
+    drawAfter();
+    $('fotoPair').hidden = false; $('fotoActions').hidden = false; $('fotoAdv').hidden = false;
+    $('capBefore').textContent = `Sebelum · ${src.origW}×${src.origH}px · wajah ${(ratio0 * 100).toFixed(0)}% tinggi foto`;
+    $('capAfter').textContent = `Sesudah · ${OW}×${OH}px (3:4) · ${(blob.size / 1024).toFixed(0)} KB`;
+
+    let bad = 0;
+    if (borderLight < 0.5) { const bd = simg.data, bi = (2 * W + 2) * 4; const bhex = '#' + [bd[bi], bd[bi + 1], bd[bi + 2]].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(); bad++; res.push(li('bad', 'Latar bukan putih atau terlalu gelap.', ` Warna latar di sudut foto ${bhex}. Alat hanya bisa memutihkan latar yang sudah hampir putih. Foto ulang dengan latar putih, atau ganti latar dengan aplikasi penyunting lalu masukkan lagi.`)); }
+    else if (st1.whiteFrac >= CFG.whitePass) res.push(li('ok', `Latar sekarang #FFFFFF (${(st1.whiteFrac * 100).toFixed(1)}% piksel latar).`, ` Sebelumnya hanya ${(st0.whiteFrac * 100).toFixed(1)}% yang #FFFFFF; warna latar dominan ${st0.mode}.`));
+    else { bad++; res.push(li('bad', `Latar belum cukup putih (${(st1.whiteFrac * 100).toFixed(1)}% piksel #FFFFFF).`, ' Coba naikkan toleransi latar di pengaturan lanjutan, atau foto ulang dengan pencahayaan latar yang lebih rata (tanpa bayangan di belakang kepala).')); }
+
+    if (ratio1 >= CFG.faceMin - 0.005 && ratio1 <= CFG.faceMax + 0.005) res.push(li('ok', `Proporsi wajah (puncak kepala sampai dagu) ${(ratio1 * 100).toFixed(1)}% dari tinggi foto.`, ` Sebelumnya ${(ratio0 * 100).toFixed(1)}%. Target 25–30%. Titik tengah foto jatuh di antara bibir dan dagu.` + (headEst ? ' Puncak kepala diperkirakan karena latar belum putih.' : '')));
+    else { bad++; res.push(li('bad', `Proporsi wajah ${(ratio1 * 100).toFixed(1)}%.`, ' Target 25–30%.')); }
+
+    if (borderLight < 0.5) res.push(li('info', 'Bahu dan jarak kepala belum dapat dinilai.', ' Penilaian ini memerlukan latar putih.'));
+    else if (padBottom > H * 0.01) { bad++; res.push(li('bad', 'Foto terlalu dekat: badan dan bahu kurang.', ' Saat dipotong ke proporsi yang benar, bagian bawah foto tidak cukup. Foto ulang dengan jarak lebih jauh sehingga bahu dan sebagian dada terlihat.')); }
+    else if (!shouldersInside) { bad++; res.push(li('bad', 'Bahu terpotong atau menyentuh tepi foto.', ' Ketentuan meminta batas bahu kiri dan kanan terlihat. Foto ulang dengan jarak sedikit lebih jauh.')); }
+    else res.push(li('ok', 'Bahu kiri dan kanan utuh di dalam bingkai.', ''));
+
+    if (padTop > 0 && st0.n && !m0[0]) res.push(li('warn', 'Bagian atas foto asli sempit.', ' Alat menambahkan latar putih di atas kepala. Periksa apakah rambut bagian atas tidak terpotong.'));
+    if (borderLight < 0.5) {} else if (topMargin >= CFG.topMarginMin) res.push(li('ok', `Ada jarak antara kepala dan batas atas (${(topMargin * 100).toFixed(0)}% tinggi foto).`, ''));
+    else { bad++; res.push(li('bad', 'Kepala terlalu dekat dengan batas atas.', ' Foto ulang dengan ruang di atas kepala.')); }
+
+    res.push(li(blob.size <= CFG.maxBytes ? 'ok' : 'bad', `Format JPG, ${(blob.size / 1024 / 1024).toFixed(2)} MB, rasio 3:4.`, ' Batas ukuran 2 MB.'));
+    if (blob.size > CFG.maxBytes) bad++;
+    if (colorful < 10) { bad++; res.push(li('bad', 'Foto tampak hitam putih.', ' Ketentuan meminta foto berwarna.')); }
+    if (Math.max(src.origW, src.origH) < 600) res.push(li('warn', 'Resolusi foto asli rendah.', ' Gunakan file asli dari kamera atau studio, bukan tangkapan layar atau foto ulang dari HP.'));
+    if (sharp < 25) res.push(li('warn', 'Wajah tampak kurang tajam.', ' Ketentuan meminta foto tajam dan tidak kabur. Pastikan ini bukan hasil scan atau foto ulang.'));
+
+    finishFoto(res, bad, res.length);
+  } catch (e) {
+    $('fotoStatus').textContent = 'Foto gagal diproses: ' + (e && e.message ? e.message : e) + '. Coba muat ulang halaman atau gunakan foto lain.';
+    state.foto = [{ k: 'bad' }]; update();
+  }
+}
+function finishFoto(res, bad) {
+  $('fotoRes').innerHTML = res.join('');
+  $('fotoStatus').textContent = bad ? `${bad} butir foto perlu diperbaiki.` : 'Foto otomatis lolos. Lanjutkan dengan cek sendiri di bawah.';
+  state.foto = Array.from({ length: bad }, () => ({ k: 'bad' }));
+  state.fotoDone = !bad;
+  update();
+}
+function drawBefore(sc, f) {
+  const c = $('cvBefore'), k = Math.min(1, 600 / sc.height);
+  c.width = Math.round(sc.width * k); c.height = Math.round(sc.height * k);
+  const x = c.getContext('2d'); x.drawImage(sc, 0, 0, c.width, c.height);
+  if (f && $('guides').checked) { x.strokeStyle = '#ff3366'; x.lineWidth = 2; x.strokeRect(f.x * k, f.y * k, f.w * k, f.h * k); }
+}
+function drawAfter() {
+  if (!lastOut) return;
+  const c = $('cvAfter'); c.width = 450; c.height = 600;
+  const x = c.getContext('2d'); x.drawImage(lastOut, 0, 0, c.width, c.height);
+  if (!$('guides').checked) return;
+  const k = c.width / lastGeo.OW, fo = lastGeo.fo;
+  x.strokeStyle = '#00a86b'; x.lineWidth = 2; x.strokeRect(fo.x * k, fo.y * k, fo.w * k, fo.h * k);
+  x.setLineDash([6, 5]); x.strokeStyle = '#ff3366';
+  const ho = lastGeo.ho;
+  [ho.top * k, ho.chin * k, c.height / 2].forEach((yy, i) => { x.beginPath(); x.moveTo(i === 2 ? 0 : fo.x * k - 30, yy); x.lineTo(i === 2 ? c.width : (fo.x + fo.w) * k + 30, yy); x.stroke(); });
+  x.beginPath(); x.moveTo(c.width / 2, 0); x.lineTo(c.width / 2, c.height); x.stroke();
+  x.setLineDash([]); x.font = '600 12px sans-serif'; x.fillStyle = '#ff3366'; x.fillText(`kepala–dagu ${((ho.chin - ho.top) / lastGeo.OH * 100).toFixed(1)}%`, (fo.x + fo.w) * k + 34, (ho.top + ho.chin) / 2 * k);
+}
+$('fotoIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) { src = null; processFoto(f); } });
+$('reproc').addEventListener('click', () => { if (src) processFoto(src.file); });
+$('tolIn').addEventListener('input', e => { $('tolOut').textContent = e.target.value; });
+$('guides').addEventListener('change', () => { if (src) { drawBefore(src.canvas, src.faces[0]); drawAfter(); } });
+$('dlFoto').addEventListener('click', () => { if (lastBlob) saveFile('foto_formal_pelantikan.jpg', lastBlob); });
+
+/* ---------- checklists ---------- */
+const FOTO_CHECKS = [
+  'Kemeja putih polos',
+  'Pria: jas hitam polos dan dasi hitam polos. Wanita: blazer hitam polos. Berjilbab: jas hitam dan jilbab hitam',
+  'Bukan jas almamater, tanpa motif, logo, atau bros',
+  'Kedua telinga terlihat (bagi yang tidak berjilbab)',
+  'Tidak tersenyum sampai gigi terlihat; tanpa kacamata hitam, masker, atau penghalang wajah',
+  'Foto asli dari kamera atau studio, bukan hasil scan atau foto ulang dari layar'
+];
+const UP_CHECKS = [
+  'Hapus file lama di DMS (jika mengganti berkas)',
+  'Unggah file baru ke DMS',
+  'Panggil file baru di menu Biodata, bagian Data Pendukung',
+  'Klik "Simpan dan lanjut" sampai selesai',
+  'Jika ini perbaikan setelah verifikasi: catat di Google Sheet pemantauan beserta tanggal perbaikan'
+];
+function renderChecks(el, key, items) {
+  $(el).innerHTML = items.map((t, i) => `<label><input type="checkbox" data-k="${key}${i}"> <span>${esc(t)}</span></label>`).join('');
+  items.forEach((_, i) => { state.checks[key + i] = false; });
+}
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { state.checks[k] = e.target.checked; update(); } });
+renderChecks('fotoChecks', 'f', FOTO_CHECKS);
+renderChecks('upChecks', 'u', UP_CHECKS);
+
+/* ---------- 2. BIODATA ---------- */
+const PREFIX_GELAR = /^(ir|dr|drs|dra|prof|h|hj)\.?$/i;
+function titleCase(s) {
+  return s.toLowerCase().replace(/(^|[\s\-(])([a-zÀ-ɏ])/g, (m, a, b) => a + b.toUpperCase());
+}
+function cleanName(raw) {
+  const notes = []; let s = raw.replace(/\s+/g, ' ').trim();
+  if (!s) return { v: '', notes };
+  if (s.includes(',')) { const after = s.slice(s.indexOf(',') + 1).trim(); s = s.slice(0, s.indexOf(',')).trim(); notes.push(['bad', `Gelar dihapus: "${after}". Nama ditulis tanpa gelar.`]); }
+  let words = s.split(' ');
+  while (words.length > 1 && PREFIX_GELAR.test(words[0])) {
+    const w = words[0];
+    if (/^(h|hj)\.?$/i.test(w)) { notes.push(['warn', `"${w}" bisa gelar haji atau bagian nama. Biarkan hanya jika tertulis di ijazah S1.`]); break; }
+    notes.push(['bad', `Gelar depan "${w}" dihapus.`]); words.shift();
+  }
+  const trailing = /^(s|m|a)\.[a-z.]+$|^(st|mt|se|sh|skom|msc|bsc|mba|phd|ipm|ipu|ipp)\.?$/i;
+  while (words.length > 1 && trailing.test(words[words.length - 1].replace(/,$/, ''))) notes.push(['bad', `Gelar "${words.pop()}" dihapus.`]);
+  s = words.join(' ');
+  if (s === s.toUpperCase() && /[A-Z]/.test(s)) notes.push(['warn', 'Huruf kapital semua diubah menjadi title case.']);
+  const v = titleCase(s);
+  if (/'/.test(v)) notes.push(['info', 'Tanda apostrof dipertahankan. Pastikan sama dengan ijazah.']);
+  notes.push(['info', 'Cocokkan huruf demi huruf dengan ijazah S1. Jika berbeda dengan ijazah, lampirkan surat pernyataan bermeterai dan akta.']);
+  return { v, notes };
+}
+function cleanPlace(raw) {
+  const notes = []; let s = raw.replace(/\s+/g, ' ').trim(); if (!s) return { v: '', notes };
+  const v0 = titleCase(s); let v = v0;
+  if (/^me(k|kk)ah$/i.test(s)) { v = 'Makkah'; notes.push(['warn', '"Mekkah" ditulis "Makkah". Tetap ikuti penulisan di ijazah S1.']); }
+  if (PROV.includes(s.toLowerCase())) notes.push(['bad', 'Ini nama provinsi. Tulis kota atau kabupaten lengkap sesuai ijazah, misalnya "Bandar Lampung", bukan "Lampung".']);
+  if (s === s.toUpperCase() && /[A-Z]/.test(s)) notes.push(['warn', 'Huruf kapital semua diubah menjadi title case.']);
+  return { v, notes };
+}
+function fmtDate(iso) {
+  if (!iso) return { v: '', long: '' };
+  const [y, m, d] = iso.split('-');
+  const bln = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][+m - 1];
+  return { v: `${d}-${m}-${y}`, long: `${+d} ${bln} ${y}`, d: +d, m: +m, y: +y };
+}
+function checkNik(raw, tgl) {
+  const notes = []; const s = raw.replace(/[\s.\-]/g, '');
+  if (!s) return { v: '', notes, bad: false };
+  let bad = false;
+  if (/\D/.test(s)) { notes.push(['bad', 'NIK hanya boleh berisi angka.']); bad = true; }
+  else if (s.length !== 16) { notes.push(['bad', `NIK harus 16 digit, sekarang ${s.length} digit.`]); bad = true; }
+  else {
+    const prov = +s.slice(0, 2);
+    if (prov < 11 || prov > 96) { notes.push(['warn', 'Dua digit pertama bukan kode provinsi yang umum. Cek ulang dengan KTP.']); }
+    if (tgl && tgl.d) {
+      let dd = +s.slice(6, 8); const mm = +s.slice(8, 10), yy = +s.slice(10, 12);
+      if (dd > 40) dd -= 40;
+      if (dd === tgl.d && mm === tgl.m && yy === tgl.y % 100) notes.push(['ok', 'Tanggal lahir di NIK cocok dengan tanggal lahir yang diisi.']);
+      else notes.push(['warn', `Tanggal lahir di NIK (${String(dd).padStart(2, '0')}-${String(mm).padStart(2, '0')}-${String(yy).padStart(2, '0')}) berbeda dengan tanggal lahir yang diisi. Cek ulang KTP dan ijazah.`]);
+    }
+  }
+  return { v: s, notes, bad };
+}
+function cleanLinkedIn(raw) {
+  const notes = []; let s = raw.trim(); if (!s) return { v: '', notes, bad: false };
+  const m = s.match(/^(?:https?:\/\/)?(?:[a-z]{2,3}\.|www\.)?linkedin\.com\/in\/([^\/?#\s]+)/i);
+  if (!m) {
+    if (/linkedin\.com\/?$/i.test(s) || /linkedin\.com\/(feed|company|search|mynetwork|jobs)/i.test(s)) notes.push(['bad', 'Ini bukan tautan profil. Buka profilmu di LinkedIn, lalu salin alamat yang berisi /in/nama-kamu.']);
+    else notes.push(['bad', 'Format tautan tidak dikenali. Tautan profil berbentuk https://www.linkedin.com/in/nama-kamu/']);
+    return { v: s, notes, bad: true };
+  }
+  const v = `https://www.linkedin.com/in/${m[1]}/`;
+  if (v !== s) notes.push(['ok', 'Tautan dirapikan ke format https://www.linkedin.com/in/…/']);
+  notes.push(['warn', 'Buka tautan ini dari perangkat atau akun lain (misalnya mode penyamaran) untuk memastikan profil bisa diakses publik.']);
+  return { v, notes, bad: false };
+}
+function renderBio() {
+  const tgl = fmtDate($('bTgl').value);
+  const nama = cleanName($('bNama').value), tempat = cleanPlace($('bTempat').value);
+  const nik = checkNik($('bNik').value, tgl), lnk = cleanLinkedIn($('bLi').value);
+  const wna = $('bWn').value === 'WNA';
+  const pas = wna ? { v: $('bPaspor').value.trim(), notes: $('bPaspor').value.trim() ? [] : [['bad', 'WNA wajib mengisi nomor paspor.']] } : { v: '-', notes: [['ok', 'Bukan WNA: kolom paspor dan tanggal berlaku paspor diisi "-".']] };
+  const rows = [
+    ['Nama', nama.v, nama.notes, !nama.v],
+    ['Tempat lahir', tempat.v, tempat.notes, !tempat.v],
+    ['Tanggal lahir', tgl.v, tgl.v ? [['info', tgl.long + '. Sesuaikan format dengan isian di SIMASTER.']] : [], !tgl.v],
+    ['NIK', nik.v, nik.notes, !nik.v],
+    ['Kewarganegaraan', $('bWn').value, [], false],
+    ['Paspor', pas.v, pas.notes, false],
+    ['Tautan LinkedIn', lnk.v, lnk.notes, !lnk.v],
+    ['Judul tugas akhir (Indonesia)', '-', [['info', 'Diisi "-". Bagian ini sering keliru diisi judul skripsi S1.']], false],
+    ['Judul tugas akhir (Inggris)', '-', [], false]
+  ];
+  $('bTable').tBodies[0].innerHTML = rows.map(([k, v, notes, empty], i) =>
+    `<tr><td>${esc(k)}</td><td class="v">${empty ? '<span style="color:var(--mute);font-weight:400">belum diisi</span>' : esc(v)}${notes.map(([c, t]) => `<span class="note ${c === 'info' ? '' : c}">${esc(t)}</span>`).join('')}</td><td>${empty ? '' : `<button class="cp" data-cp="${i}">Salin</button>`}</td></tr>`).join('');
+  renderBio.rows = rows;
+  state.bio = rows.map(([, , notes, empty]) => ({ k: empty ? 'empty' : notes.some(n => n[0] === 'bad') ? 'bad' : 'ok' }));
+  update();
+}
+$('bTable').addEventListener('click', e => { const i = e.target.dataset.cp; if (i !== undefined) copyText(renderBio.rows[+i][1]); });
+['bNama', 'bTempat', 'bTgl', 'bNik', 'bWn', 'bPaspor', 'bLi'].forEach(id => $(id).addEventListener('input', renderBio));
+function cardText() { return 'KARTU DATA PENDAFTARAN PELANTIKAN\n' + renderBio.rows.map(([k, v]) => `${k}: ${v || '-'}`).join('\n') + '\n'; }
+$('cpAll').addEventListener('click', () => copyText(cardText()));
+$('dlCard').addEventListener('click', () => saveFile('kartu_data_pelantikan.txt', cardText()));
+renderBio();
+
+/* ---------- 3. BERKAS ---------- */
+const DOCS = [
+  { id: 'ijazah', name: 'Ijazah S1', bad: /transkrip|s2|magister|terjemah|translate/i, checks: ['Ijazah S1, bukan S2/S3 atau terjemahan', 'Scan dari ijazah asli atau fotokopi yang dilegalisir', 'Ijazah S1 luar negeri sudah disetarakan'] },
+  { id: 'ktp', name: 'KTP / KITAS', bad: /kk|kartu.?keluarga|ktm|atm/i, checks: ['Scan KTP (atau KITAS untuk WNA), bukan KK, KTM, kartu kredit, atau kartu ATM', 'NIK di KTP sama dengan NIK yang diisi di biodata'] },
+  { id: 'skl', name: 'SKL / Berita Acara Yudisium', bad: /transkrip|s1/i, checks: ['SKL atau berita acara yudisium Program Profesi Insinyur dari email admin', 'Bukan transkrip dan bukan SKL S1'] }
+];
+$('docs').innerHTML = DOCS.map(d => `<div class="doc"><h3>${esc(d.name)}</h3><input type="file" id="doc_${d.id}" accept=".pdf,.jpg,.jpeg,.png"><div class="msg" id="msg_${d.id}"></div><div class="checks">${d.checks.map((t, i) => `<label><input type="checkbox" data-k="d_${d.id}${i}"> <span>${esc(t)}</span></label>`).join('')}</div></div>`).join('');
+DOCS.forEach(d => { d.checks.forEach((_, i) => { state.checks[`d_${d.id}${i}`] = false; }); state.docs[d.id] = 'empty';
+  $('doc_' + d.id).addEventListener('change', async e => {
+    const f = e.target.files[0], out = [];
+    if (!f) { state.docs[d.id] = 'empty'; $('msg_' + d.id).innerHTML = ''; update(); return; }
+    const ext = (f.name.split('.').pop() || '').toLowerCase(); let k = 'ok';
+    if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) { k = 'bad'; out.push(['bad', `Jenis file .${ext} tidak umum diterima. Gunakan PDF, JPG, atau PNG.`]); }
+    else out.push(['ok', `Jenis file ${ext.toUpperCase()}.`]);
+    if (f.size > CFG.docMaxBytes) { k = 'bad'; out.push(['bad', `Ukuran ${(f.size / 1024 / 1024).toFixed(2)} MB melebihi ${CFG.docMaxBytes / 1024 / 1024} MB (perkiraan batas; konfirmasi di SIMASTER).`]); }
+    else out.push(['ok', `Ukuran ${(f.size / 1024).toFixed(0)} KB.`]);
+    if (d.bad.test(f.name)) { out.push(['warn', `Nama file "${f.name}" mengisyaratkan dokumen yang keliru. Pastikan isinya benar.`]); }
+    if (ext !== 'pdf') { try { const b = await createImageBitmap(f); if (Math.max(b.width, b.height) < 1000) out.push(['warn', `Resolusi ${b.width}×${b.height}px rendah; tulisan mungkin sulit dibaca verifikator.`]); } catch (_) {} }
+    state.docs[d.id] = k;
+    $('msg_' + d.id).innerHTML = out.map(([c, t]) => `<div class="note ${c}" style="font-size:14px;color:var(--${c === 'bad' ? 'bad' : c === 'warn' ? 'warn' : 'okink'})">${esc(t)}</div>`).join('');
+    update();
+  });
+});
+
+/* ---------- ringkasan ---------- */
+function update() {
+  const autoBad = state.foto.length + state.bio.filter(b => b.k === 'bad').length + Object.values(state.docs).filter(v => v === 'bad').length;
+  const missing = (src ? 0 : 1) + state.bio.filter(b => b.k === 'empty').length + Object.values(state.docs).filter(v => v === 'empty').length;
+  const ck = Object.values(state.checks), done = ck.filter(Boolean).length;
+  const ready = !autoBad && !missing && state.fotoDone && done === ck.length;
+  const s = $('stamp'); s.textContent = ready ? 'Siap unggah' : 'Belum siap unggah'; s.className = 'stamp ' + (ready ? 'ready' : 'notyet');
+  $('counts').innerHTML = `<span><b>${autoBad}</b> perlu diperbaiki</span><span><b>${missing}</b> belum diisi</span><span><b>${done}/${ck.length}</b> dicek sendiri</span>`;
+}
+$('toTop').addEventListener('click', () => {
+  const order = [['foto', !state.fotoDone || state.foto.length], ['biodata', state.bio.some(b => b.k !== 'ok')], ['berkas', Object.values(state.docs).some(v => v !== 'ok') || Object.entries(state.checks).some(([k, v]) => k.startsWith('d_') && !v)], ['foto', Object.entries(state.checks).some(([k, v]) => k.startsWith('f') && !v)], ['unggah', Object.entries(state.checks).some(([k, v]) => k.startsWith('u') && !v)]];
+  const t = order.find(o => o[1]); if (t) $(t[0]).scrollIntoView({ behavior: 'smooth' });
+});
+update();
+}
+</script>
+</body>
+</html>

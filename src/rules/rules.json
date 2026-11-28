@@ -1,0 +1,109 @@
+{
+  "version": "2026.2-r1",
+  "updated": "2026-11-28",
+  "period": "Pelantikan calon insinyur PSPPI FT UGM",
+  "sources": [
+    {
+      "id": "panduan-verifikator",
+      "title": "Ketentuan input data dan dokumen untuk pelantikan calon insinyur",
+      "publisher": "Verifikator FT UGM, sobat.ft.ugm.ac.id",
+      "date": "2026-06-13"
+    },
+    {
+      "id": "arahan-admin",
+      "title": "Pengumuman dan arahan admin PSPPI (grup WhatsApp angkatan, kuliah perdana)",
+      "publisher": "Admin PSPPI FT UGM",
+      "date": "2026"
+    },
+    {
+      "id": "prototipe-v1",
+      "title": "Ambang hasil uji prototipe v1 (Kelompok 7)",
+      "publisher": "Kelompok 7 Perancangan Terpadu",
+      "date": "2026-11-27"
+    }
+  ],
+  "todoConfirm": [
+    { "key": "documents.*.formats", "note": "Format berkas yang diterima SIMASTER untuk ijazah, KTP, SKL, dan dokumen perubahan nama. Pengumuman kuliah perdana menyebut pdf/png/jpg; default sementara PDF." },
+    { "key": "documents.*.maxBytes", "note": "Batas ukuran per berkas di SIMASTER. Default sementara 2 MB." },
+    { "key": "photo.face.definition", "note": "Definisi tepat 'proporsi wajah 25–30%'. Default: tinggi puncak kepala sampai dagu dibagi tinggi foto, titik tengah foto di antara bibir dan dagu." },
+    { "key": "dateFormats", "note": "Format tanggal yang diminta isian SIMASTER. Aplikasi menyediakan DD-MM-YYYY dan '1 Maret 1985'." }
+  ],
+
+  "photo": {
+    "source": "panduan-verifikator",
+    "format": "image/jpeg",
+    "extension": "jpg",
+    "maxBytes": 2097152,
+    "aspect": { "w": 3, "h": 4 },
+    "output": { "w": 1200, "h": 1600 },
+    "workingMaxSide": 2400,
+    "minLongSidePx": 600,
+    "detector": { "maxSide": 800, "inputSize": 416, "scoreThreshold": 0.35 },
+    "background": {
+      "hex": "#FFFFFF",
+      "tolerance": 40,
+      "toleranceMin": 10,
+      "toleranceMax": 70,
+      "seedSidesTo": 0.75,
+      "borderLightMin": 0.5,
+      "featherTolFactor": 1.4,
+      "verifyErodePx": 6,
+      "whitePass": 0.98,
+      "protectBox": { "x0": 0.08, "x1": 0.92, "y0": 0.05, "y1": 1.0 },
+      "residual": { "looseTolerance": 70, "headEllipseX": 0.75, "headEllipseY": 0.62, "maxFrac": 0.01 },
+      "source": "panduan-verifikator"
+    },
+    "face": {
+      "min": 0.25,
+      "max": 0.30,
+      "target": 0.275,
+      "slack": 0.005,
+      "definition": "Tinggi puncak kepala sampai dagu dibagi tinggi foto. Titik tengah foto jatuh di antara bibir dan dagu.",
+      "anchorInHead": 0.85,
+      "headTopFallback": 0.3,
+      "status": "TODO_CONFIRM",
+      "source": "panduan-verifikator"
+    },
+    "topMarginMin": 0.04,
+    "shoulders": { "rowY": 0.93, "edgeBand": 0.06, "minBgFrac": 0.03 },
+    "tooCloseTolerance": 0.01,
+    "jpeg": { "qStart": 0.95, "qStep": 0.07, "qMin": 0.5 },
+    "quality": { "sharpnessMin": 25, "colorfulnessMin": 10, "source": "prototipe-v1" }
+  },
+
+  "documents": {
+    "status": "TODO_CONFIRM",
+    "source": "arahan-admin",
+    "items": {
+      "ijazah": { "label": "Ijazah S1", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
+      "ktp": { "label": "KTP / KITAS", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
+      "skl": { "label": "SKL / BA / SK Yudisium Profesi Insinyur", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
+      "perubahanNama": { "label": "Dokumen perubahan nama (opsional)", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": false }
+    },
+    "minDpi": 150,
+    "targetDpi": 200,
+    "minLongSidePx": 1600
+  },
+
+  "dateFormats": { "status": "TODO_CONFIRM", "short": "DD-MM-YYYY", "long": "D MMMM YYYY" },
+
+  "biodata": {
+    "source": "panduan-verifikator",
+    "nikLength": 16,
+    "postalCodeLength": 5,
+    "linkedinPrefix": "https://www.linkedin.com/in/",
+    "dashFields": ["judulTaId", "judulTaEn"],
+    "dashIfWni": ["paspor", "paspor_berlaku"],
+    "gelarDepan": ["ir", "dr", "drs", "dra", "prof", "drg", "dr. ir"],
+    "gelarDepanPeringatan": ["h", "hj"],
+    "gelarBelakang": ["s.t", "st", "s.t.", "m.t", "mt", "m.t.", "s.si", "s.kom", "skom", "s.e", "se", "s.h", "sh", "s.pd", "s.p", "s.ars", "s.tp", "s.hut", "s.pt", "s.kel", "m.sc", "msc", "m.eng", "meng", "b.sc", "bsc", "b.eng", "beng", "m.m", "mm", "mba", "m.ba", "ph.d", "phd", "ipm", "ipu", "ipp", "a.md", "amd", "m.kom", "m.si", "m.ars", "d.sc", "dsc"],
+    "provinsi": ["aceh", "sumatera utara", "sumatera barat", "riau", "jambi", "sumatera selatan", "bengkulu", "lampung", "kepulauan bangka belitung", "bangka belitung", "kepulauan riau", "dki jakarta", "jawa barat", "jawa tengah", "di yogyakarta", "daerah istimewa yogyakarta", "jawa timur", "banten", "bali", "nusa tenggara barat", "nusa tenggara timur", "ntb", "ntt", "kalimantan barat", "kalimantan tengah", "kalimantan selatan", "kalimantan timur", "kalimantan utara", "sulawesi utara", "sulawesi tengah", "sulawesi selatan", "sulawesi tenggara", "gorontalo", "sulawesi barat", "maluku", "maluku utara", "papua", "papua barat", "papua selatan", "papua tengah", "papua pegunungan", "papua barat daya"],
+    "provinsiJugaKota": ["bengkulu", "jambi", "gorontalo"],
+    "ejaanPeringatan": [{ "pola": "^me(k|kk)ah$", "saran": "Makkah" }]
+  },
+
+  "links": {
+    "panduan": "https://sobat.ft.ugm.ac.id/",
+    "simaster": "https://simaster.ugm.ac.id/"
+  }
+}

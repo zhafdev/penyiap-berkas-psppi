@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Lapisan pengaman DR-08: halaman hanya boleh menghubungi asalnya sendiri. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Penyiap Berkas Pelantikan PSPPI</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<a class="skip" href="#langkah-1b">Lewati ke langkah 1</a>
+<header class="band hero">
+  <div class="wrap">
+    <h1>Siapkan berkas pelantikan sebelum diunggah ke SIMASTER</h1>
+    <p>Alat ini merapikan foto, isian biodata, dan berkas pendukung sesuai panduan verifikator FT UGM. Hasilnya bisa langsung diunggah atau disalin.</p>
+    <p class="priv">Semua berkas diproses di perangkatmu dan tidak dikirim ke mana pun.</p>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap" id="app"></div>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p>Alat ini membantu persiapan. Keputusan akhir tetap ada pada verifikator Fakultas dan DPP UGM. <span id="rulesInfo"></span></p>
+    <p>Prototipe Perancangan Terpadu Kelompok 7.</p>
+  </div>
+</footer>
+
+<div class="summary" id="summary" role="region" aria-label="Ringkasan status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

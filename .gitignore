@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/models/
+tests/private/
+test-results/
+playwright-report/
+*.log
+.DS_Store

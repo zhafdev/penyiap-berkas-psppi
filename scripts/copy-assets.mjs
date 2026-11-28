@@ -1,0 +1,27 @@
+// Menyalin aset runtime (model, worker, wasm, traineddata) dari node_modules ke public/
+// supaya di-self-host bersama build. Dijalankan otomatis setelah `npm install`.
+import { cpSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const nm = join(root, 'node_modules');
+
+const copies = [
+  // [sumber relatif node_modules, tujuan relatif public]
+  ['@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json', 'models/face/tiny_face_detector_model-weights_manifest.json'],
+  ['@vladmandic/face-api/model/tiny_face_detector_model.bin', 'models/face/tiny_face_detector_model.bin'],
+  ['@vladmandic/face-api/model/face_landmark_68_tiny_model-weights_manifest.json', 'models/face/face_landmark_68_tiny_model-weights_manifest.json'],
+  ['@vladmandic/face-api/model/face_landmark_68_tiny_model.bin', 'models/face/face_landmark_68_tiny_model.bin'],
+];
+
+let n = 0;
+for (const [from, to] of copies) {
+  const src = join(nm, from);
+  if (!existsSync(src)) { console.warn(`copy-assets: tidak ditemukan ${from}`); continue; }
+  const dst = join(root, 'public', to);
+  mkdirSync(dirname(dst), { recursive: true });
+  cpSync(src, dst);
+  n++;
+}
+console.log(`copy-assets: ${n}/${copies.length} aset disalin ke public/`);
