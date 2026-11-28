@@ -1,7 +1,10 @@
 import type { PhotoRules } from '../rules';
 import { bgStats, borderLightFrac, cornerHex, erode, floodBg, whitenAndFeather, type BgStats } from './background';
-import { colorfulness, sharpness } from './metrics';
-import type { Face, Img, ProtectBox, Rect } from './types';
+import { measureAttire, type AttireMeasures } from './attire';
+import { measureFace, type FaceMeasures } from './faceChecks';
+import { LM } from './landmarks';
+import { darkBorderSides, meanSaturation, moireScore, sharpness } from './metrics';
+import type { Face, Img, ProtectBox, Pt, Rect } from './types';
 
 /** Memotong `rect` (koordinat gambar sumber, boleh keluar batas) dan menskalakan ke outW×outH. Area di luar sumber diisi putih. */
 export type CropScale = (rect: Rect, outW: number, outH: number) => Img;
@@ -18,6 +21,8 @@ export interface Geometry {
   crop: Rect;
   /** Kotak wajah di gambar sumber. */
   srcFace: Rect;
+  /** 68 landmark di gambar hasil (kosong jika tidak ada). */
+  landmarks: Pt[];
 }
 
 export interface Measures {
@@ -40,7 +45,17 @@ export interface Measures {
   shouldersInside: boolean;
   topMargin: number;
   sharpness: number;
-  colorfulness: number;
+  /** Rata-rata saturasi HSV wajah (0–1). */
+  saturation: number;
+  moire: number;
+  /** Jumlah sisi atas/kiri-atas/kanan-atas yang gelap rata (indikasi bingkai layar/scan). */
+  darkBorders: number;
+  /** Ada landmark; jika tidak, pemeriksaan pakaian/wajah menjadi "Cek sendiri". */
+  hasLandmarks: boolean;
+  /** Titik tengah foto memakai landmark bibir–dagu (true) atau perkiraan dari kotak wajah. */
+  anchorFromLandmarks: boolean;
+  face: FaceMeasures | null;
+  attire: AttireMeasures | null;
   featheredPx: number;
   /**
    * Bagian latar yang masih abu-abu (misalnya bayangan di belakang kepala): piksel yang ikut latar pada
@@ -114,14 +129,16 @@ export function prepare(src: Img, faces: Face[], origW: number, origH: number, t
   let headTop = bgNearWhite ? findHeadTop(m0, W, f.x + f.w * 0.3, f.x + f.w * 0.7, Math.floor(f.y)) : -1;
   const headTopEstimated = headTop < 0;
   if (headTopEstimated) headTop = Math.max(0, f.y - f.h * R.face.headTopFallback);
-  const chin = f.y + f.h; // tahap 2: diganti titik dagu dari landmark
+  const lm = faces[0].landmarks && faces[0].landmarks.length === 68 ? faces[0].landmarks : null;
+  const chin = lm ? lm[LM.chin].y : f.y + f.h;
   const headH = chin - headTop;
   const ratioBefore = headH / H;
 
   // 2. Potong 3:4 supaya kepala–dagu = target, titik tengah di antara bibir dan dagu.
   const Hc = headH / R.face.target, Wc = (Hc * R.aspect.w) / R.aspect.h;
   const cx = f.x + f.w / 2;
-  const anchorY = headTop + R.face.anchorInHead * headH;
+  // Titik tengah foto: tengah antara bibir bawah dan dagu (landmark); tanpa landmark, perkiraan dari tinggi kepala.
+  const anchorY = lm ? (lm[LM.lowerLipBottom].y + lm[LM.chin].y) / 2 : headTop + R.face.anchorInHead * headH;
   const crop: Rect = { x: cx - Wc / 2, y: anchorY - 0.5 * Hc, w: Wc, h: Hc };
   const padBottom = (crop.y + crop.h - H) / H;
   const padTop = -crop.y / H;
@@ -135,6 +152,8 @@ export function prepare(src: Img, faces: Face[], origW: number, origH: number, t
   const m1 = floodBg(out, tol, protectFrom(fo, bg.protectBox), bg.seedSidesTo);
   const bgResidualFrac = residualFrac(out, m1, fo, (headTop - crop.y) * sx, (chin - crop.y) * sx, R);
   const featheredPx = whitenAndFeather(out, m1, tol, bg.featherTolFactor);
+
+  const lmOut: Pt[] = lm ? lm.map((q) => ({ x: (q.x - crop.x) * sx, y: (q.y - crop.y) * sx })) : [];
 
   // 4. Ukur ulang di gambar hasil (bukan sekadar mengandalkan rumus potong).
   const chinOut = (chin - crop.y) * sx;
@@ -165,12 +184,18 @@ export function prepare(src: Img, faces: Face[], origW: number, origH: number, t
   return {
     out,
     mask: m1,
-    geo: { face: fo, headTop: headTopOut, chin: chinOut, outW: OW, outH: OH, crop, srcFace: f },
+    geo: { face: fo, headTop: headTopOut, chin: chinOut, outW: OW, outH: OH, crop, srcFace: f, landmarks: lmOut },
     m: {
       faceCount: faces.length, srcW: W, srcH: H, origW, origH, tolerance: tol,
       borderLight, bgNearWhite, cornerHex: cornerHex(src), bgBefore, headTopEstimated,
       ratioBefore, ratioAfter, padBottom, padTop, shouldersInside, topMargin: topRow / OH,
-      sharpness: sharpness(src, f), colorfulness: colorfulness(src, f), featheredPx, bgResidualFrac,
+      sharpness: sharpness(src, f), saturation: meanSaturation(src, f),
+      moire: moireScore(src, f, R.quality.moireLags[0], R.quality.moireLags[1]),
+      darkBorders: darkBorderSides(src, R.quality.screenBorder.band, R.quality.screenBorder.maxL, R.quality.screenBorder.maxStd),
+      hasLandmarks: !!lm, anchorFromLandmarks: !!lm,
+      face: lm ? measureFace(out, lmOut, R) : null,
+      attire: lm ? measureAttire(out, m1, lmOut, R) : null,
+      featheredPx, bgResidualFrac,
     },
   };
 }

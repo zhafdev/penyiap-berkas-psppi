@@ -1,30 +1,40 @@
+import type { CheckItem } from '../core/result';
 import { rules } from '../rules';
+import { photoChecks, type AttireProfile } from '../photo/checks';
 import { decodeImage, PhotoEngine } from '../photo/client';
 import type { PhotoResult } from '../photo/session';
-import { $, esc, renderChecklist, renderItems, saveBlob, toast } from './dom';
+import { $, esc, renderChecklist, renderGroupedItems, saveBlob, toast } from './dom';
 import { store } from './store';
 
 const R = rules.photo;
 const ID = 'foto';
 const ANCHOR = 'langkah-1b';
 
-/** Centang manual: hal yang belum dinilai mesin pada tahap ini. */
+/** Centang manual: hal yang tidak bisa dinilai mesin. */
 const MANUAL = [
-  'Kemeja putih polos',
-  'Pria: jas hitam polos dan dasi hitam polos. Wanita: blazer hitam polos. Berjilbab: jas hitam dan jilbab hitam',
-  'Bukan jas almamater; tanpa motif, logo, atau bros',
   'Kedua telinga terlihat (bagi yang tidak berjilbab)',
   'Rambut rapi',
-  'Tidak tersenyum sampai gigi terlihat; tanpa kacamata hitam, masker, atau cadar',
-  'Badan dan kepala tegak menghadap depan',
-  'Foto asli dari kamera atau studio, bukan hasil scan atau foto ulang dari layar',
+  'Bukan jas almamater; tanpa motif, logo perusahaan, atau bros',
 ];
+
+const PROFILES: { v: Exclude<AttireProfile, null>; label: string }[] = [
+  { v: 'pria', label: 'Pria: kemeja putih, jas hitam, dasi hitam' },
+  { v: 'wanita', label: 'Wanita: kemeja putih, blazer hitam' },
+  { v: 'jilbab', label: 'Wanita berjilbab: kemeja putih, jas hitam, jilbab hitam' },
+];
+
+/** Warna kotak sampel pada garis bantu, per jenis area. */
+const PATCH_COLOR: Record<string, string> = { shirt: '#00a2ff', tie: '#ff9f1a', jacket: '#b84dff', hijab: '#ff3366' };
 
 export function mountPhotoStep(root: HTMLElement) {
   root.insertAdjacentHTML('beforeend', `
 <section class="step" id="${ANCHOR}" aria-labelledby="h-foto">
   <h2 id="h-foto">Foto formal</h2>
-  <p class="lead">Masukkan foto apa adanya. Alat mengganti latar yang hampir putih menjadi #FFFFFF, memotong ke rasio 3:4 dengan proporsi wajah 25–30%, lalu menyimpannya sebagai JPG di bawah 2 MB. Wajah dan pakaian tidak diubah.</p>
+  <p class="lead">Masukkan foto apa adanya. Alat mengganti latar yang hampir putih menjadi #FFFFFF, memotong ke rasio 3:4 dengan proporsi wajah 25–30%, lalu menyimpannya sebagai JPG di bawah 2 MB. Wajah dan pakaian tidak diubah; warna pakaian hanya diperiksa.</p>
+  <fieldset class="choice" id="profil">
+    <legend>Jenis pakaian di foto</legend>
+    ${PROFILES.map((p) => `<label><input type="radio" name="profil" value="${p.v}"> <span>${esc(p.label)}</span></label>`).join('')}
+  </fieldset>
   <label class="drop" id="fotoDrop">Pilih atau seret foto
     <small>JPG, PNG, atau WEBP</small>
     <input type="file" id="fotoIn" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
@@ -38,7 +48,8 @@ export function mountPhotoStep(root: HTMLElement) {
     <button class="primary" id="dlFoto">Unduh foto (.jpg)</button>
     <label class="opt"><input type="checkbox" id="guides" checked> Garis bantu</label>
   </div>
-  <ul class="res" id="fotoRes"></ul>
+  <p class="muted" id="legend" hidden>Garis putus-putus: puncak kepala, dagu, dan tengah foto. Kotak kecil: tempat warna pakaian diambil (biru kemeja, oranye dasi, ungu jas, merah muda jilbab).</p>
+  <div id="fotoRes"></div>
   <details id="fotoAdv" hidden>
     <summary>Pengaturan lanjutan</summary>
     <div class="tol">
@@ -48,12 +59,17 @@ export function mountPhotoStep(root: HTMLElement) {
     </div>
   </details>
   <h3>Cek sendiri</h3>
-  <p class="muted">Hal berikut belum bisa dinilai otomatis. Centang jika sudah sesuai.</p>
+  <p class="muted">Butir berlabel Perhatikan adalah indikasi dari alat; pastikan dengan melihat fotonya. Hal berikut tidak bisa dinilai otomatis.</p>
   <div class="checks" id="fotoChecks">${renderChecklist('foto', MANUAL)}</div>
 </section>`);
 
   const engine = new PhotoEngine();
+  // Panaskan model saat peramban senggang, supaya foto pertama tidak menunggu kompilasi shader.
+  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1500));
+  idle(() => engine.warmup());
   let last: PhotoResult | null = null;
+  let items: CheckItem[] = [];
+  let profile: AttireProfile = null;
   let afterBmp: ImageBitmap | null = null;
   let beforeCanvas: HTMLCanvasElement | null = null;
   let busy = false;
@@ -61,8 +77,8 @@ export function mountPhotoStep(root: HTMLElement) {
 
   const report = () => store.set(ID, {
     anchor: ANCHOR,
-    items: last ? last.items : [],
-    missing: last?.blob ? [] : ['Foto'],
+    items,
+    missing: [...(last?.blob ? [] : ['Foto']), ...(profile ? [] : ['Jenis pakaian'])],
     manual,
   });
   report();
@@ -73,7 +89,26 @@ export function mountPhotoStep(root: HTMLElement) {
     if (m) { m.done = t.checked; report(); }
   });
 
+  $('profil').addEventListener('change', (e) => {
+    profile = (e.target as HTMLInputElement).value as AttireProfile;
+    if (last) renderResults(); else report();
+  });
+
   const setStatus = (html: string) => { $('fotoStatus').innerHTML = html; };
+
+  function renderResults() {
+    if (!last) return;
+    items = last.measures && last.exported ? photoChecks(last.measures, last.exported, R, profile) : last.items;
+    $('fotoRes').innerHTML = renderGroupedItems(items);
+    const bad = items.filter((i) => i.status === 'perbaiki').length;
+    const warn = items.filter((i) => i.status === 'perhatikan').length;
+    const msg = bad ? `${bad} butir foto perlu diperbaiki.`
+      : warn ? `Butir wajib sudah sesuai. Ada ${warn} hal yang perlu kamu perhatikan.`
+      : 'Foto siap unggah sesuai panduan untuk butir yang dinilai otomatis.';
+    setStatus(`${esc(msg)} <span class="muted">(${(last.timings.totalMs / 1000).toFixed(1).replace('.', ',')} detik)</span>`);
+    draw();
+    report();
+  }
 
   async function show(res: PhotoResult) {
     last = res;
@@ -82,23 +117,18 @@ export function mountPhotoStep(root: HTMLElement) {
     $('fotoPair').hidden = false;
     $('fotoActions').hidden = !res.blob;
     $('fotoAdv').hidden = !res.blob;
-    $('fotoRes').innerHTML = renderItems(res.items);
-    const bad = res.items.filter((i) => i.status === 'perbaiki').length;
-    setStatus(esc(bad ? `${bad} butir foto perlu diperbaiki.` : 'Foto siap unggah sesuai panduan untuk butir yang dinilai otomatis. Lanjutkan dengan cek sendiri di bawah.')
-      + ` <span class="muted">(${(res.timings.totalMs / 1000).toFixed(1).replace('.', ',')} detik)</span>`);
+    $('legend').hidden = !res.blob;
     if (res.measures && res.exported) {
       $('capAfter').textContent = `Sesudah · ${R.output.w}×${R.output.h} px (3:4) · ${Math.round(res.exported.bytes / 1024)} KB`;
       $('capBefore').textContent = `Sebelum · ${res.measures.origW}×${res.measures.origH} px · wajah ${(res.measures.ratioBefore * 100).toFixed(0)}% tinggi foto`;
     } else {
       $('capAfter').textContent = 'Sesudah · belum bisa diproses';
     }
-    draw();
-    report();
+    renderResults();
   }
 
   function draw() {
     const guides = ($('guides') as HTMLInputElement).checked;
-    // Sebelum
     const cb = $('cvBefore') as HTMLCanvasElement;
     if (beforeCanvas) {
       cb.width = beforeCanvas.width; cb.height = beforeCanvas.height;
@@ -111,7 +141,6 @@ export function mountPhotoStep(root: HTMLElement) {
         x.strokeRect(f.box.x * k, f.box.y * k, f.box.w * k, f.box.h * k);
       }
     }
-    // Sesudah
     const ca = $('cvAfter') as HTMLCanvasElement;
     if (!afterBmp || !last?.geo) { ca.width = 1; ca.height = 1; return; }
     ca.width = 450; ca.height = 600;
@@ -119,9 +148,22 @@ export function mountPhotoStep(root: HTMLElement) {
     x.drawImage(afterBmp, 0, 0, ca.width, ca.height);
     if (!guides) return;
     const g = last.geo, k = ca.width / g.outW;
-    x.strokeStyle = '#00a86b'; x.lineWidth = 2;
-    x.strokeRect(g.face.x * k, g.face.y * k, g.face.w * k, g.face.h * k);
-    x.setLineDash([6, 5]); x.strokeStyle = '#ff3366';
+    // landmark
+    x.fillStyle = 'rgba(0,168,107,.9)';
+    for (const p of g.landmarks) { x.beginPath(); x.arc(p.x * k, p.y * k, 1.6, 0, 7); x.fill(); }
+    // area sampel pakaian
+    const a = last.measures?.attire;
+    if (a) {
+      x.lineWidth = 2;
+      for (const [name, p] of Object.entries(a)) {
+        if (!p) continue;
+        const kind = name.startsWith('shirt') ? 'shirt' : name.startsWith('tie') ? 'tie' : name.startsWith('jacket') ? 'jacket' : 'hijab';
+        if ((kind === 'tie' && profile !== 'pria') || (kind === 'hijab' && profile !== 'jilbab')) continue;
+        x.strokeStyle = PATCH_COLOR[kind];
+        x.strokeRect(p.rect.x * k, p.rect.y * k, p.rect.w * k, p.rect.h * k);
+      }
+    }
+    x.setLineDash([6, 5]); x.strokeStyle = '#ff3366'; x.lineWidth = 2;
     const line = (y: number, full: boolean) => {
       x.beginPath();
       x.moveTo(full ? 0 : g.face.x * k - 30, y);
@@ -148,10 +190,10 @@ export function mountPhotoStep(root: HTMLElement) {
       beforeCanvas = document.createElement('canvas');
       beforeCanvas.width = Math.round(bmp.width * k); beforeCanvas.height = Math.round(bmp.height * k);
       beforeCanvas.getContext('2d')!.drawImage(bmp, 0, 0, beforeCanvas.width, beforeCanvas.height);
-      setStatus('<span class="spin"></span>Mendeteksi wajah dan merapikan latar…');
+      setStatus('<span class="spin"></span>Mendeteksi wajah, merapikan latar, dan memeriksa pakaian…');
       await show(await engine.process(bmp, +($('tolIn') as HTMLInputElement).value));
     } catch (e) {
-      last = null;
+      last = null; items = [];
       setStatus(esc(`Foto gagal diproses. ${e instanceof Error ? e.message : e}`));
       report();
     } finally {

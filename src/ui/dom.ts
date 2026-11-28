@@ -24,10 +24,22 @@ export function saveBlob(name: string, data: Blob | string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-export function renderItems(items: CheckItem[]): string {
-  return items.map((i) => `<li class="s-${i.status}" data-id="${esc(i.id)}"><span class="tag">${STATUS_LABEL[i.status]}</span><span><b>${esc(i.title)}</b>${i.detail ? esc(i.detail) : ''}${i.fix && i.status !== 'lolos' ? `<span class="fix">Perbaikan: ${esc(i.fix)}</span>` : ''}</span></li>`).join('');
-}
-
 export function renderChecklist(prefix: string, labels: string[]): string {
   return labels.map((t, i) => `<label><input type="checkbox" data-check="${prefix}-${i}"> <span>${esc(t)}</span></label>`).join('');
+}
+
+const swatchHtml = (i: CheckItem) => (i.swatches?.length
+  ? `<span class="sws">${i.swatches.filter((s) => /^#[0-9A-F]{6}$/i.test(s.hex)).map((s) => `<span class="sw"><i style="background:${s.hex}"></i>${esc(s.label)} ${s.hex}</span>`).join('')}</span>`
+  : '');
+
+/** Butir dikelompokkan sesuai `group`, dengan contoh warna untuk butir pakaian. */
+export function renderGroupedItems(items: CheckItem[]): string {
+  const groups = new Map<string, CheckItem[]>();
+  for (const i of items) {
+    const g = i.group ?? '';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g)!.push(i);
+  }
+  return [...groups].map(([g, list]) => `${g ? `<h3 class="grp">${esc(g)}</h3>` : ''}<ul class="res">${list.map((i) =>
+    `<li class="s-${i.status}" data-id="${esc(i.id)}"><span class="tag">${STATUS_LABEL[i.status]}</span><span><b>${esc(i.title)}</b>${i.detail ? esc(i.detail) : ''}${swatchHtml(i)}${i.fix && i.status !== 'lolos' ? `<span class="fix">Perbaikan: ${esc(i.fix)}</span>` : ''}</span></li>`).join('')}</ul>`).join('');
 }

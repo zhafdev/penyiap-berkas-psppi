@@ -1,16 +1,23 @@
 /// <reference lib="webworker" />
 import { rules } from '../rules';
+import { warmup } from './detect';
 import { PhotoSession } from './session';
 
 export type PhotoMsg =
   | { type: 'load'; id: number; bitmap: ImageBitmap; tol: number; modelBase: string }
-  | { type: 'rerun'; id: number; tol: number };
+  | { type: 'rerun'; id: number; tol: number }
+  | { type: 'warmup'; id: number; modelBase: string };
 
 let session: PhotoSession | null = null;
 
 self.onmessage = async (ev: MessageEvent<PhotoMsg>) => {
   const msg = ev.data;
   try {
+    if (msg.type === 'warmup') {
+      await warmup(msg.modelBase, rules.photo);
+      self.postMessage({ id: msg.id, ok: true, result: null });
+      return;
+    }
     if (msg.type === 'load') {
       session = new PhotoSession(rules.photo, msg.modelBase);
       await session.load(msg.bitmap);

@@ -60,6 +60,7 @@
       "slack": 0.005,
       "definition": "Tinggi puncak kepala sampai dagu dibagi tinggi foto. Titik tengah foto jatuh di antara bibir dan dagu.",
       "anchorInHead": 0.85,
+      "anchorLandmarks": "Titik tengah foto = tengah antara bibir bawah (landmark 57) dan dagu (landmark 8). anchorInHead dipakai jika landmark tidak ada.",
       "headTopFallback": 0.3,
       "status": "TODO_CONFIRM",
       "source": "panduan-verifikator"
@@ -68,7 +69,42 @@
     "shoulders": { "rowY": 0.93, "edgeBand": 0.06, "minBgFrac": 0.03 },
     "tooCloseTolerance": 0.01,
     "jpeg": { "qStart": 0.95, "qStep": 0.07, "qMin": 0.5 },
-    "quality": { "sharpnessMin": 25, "colorfulnessMin": 10, "source": "prototipe-v1" }
+    "quality": {
+      "sharpnessMin": 25,
+      "saturationFail": 0.03,
+      "saturationWarn": 0.08,
+      "moireMax": 0.45,
+      "moireLags": [2, 6],
+      "screenBorder": { "band": 0.02, "maxL": 40, "maxStd": 15 },
+      "source": "prototipe-v1"
+    },
+    "attire": {
+      "status": "KALIBRASI",
+      "note": "Posisi sampel dalam satuan lebar rahang (titik landmark 0 ke 16), relatif terhadap titik dagu (landmark 8). Perlu dikalibrasi dengan foto relawan.",
+      "patchMinValid": 0.4,
+      "regions": {
+        "shirtSides": { "dx": 0.15, "dy": 0.6, "size": 0.06, "mirror": true },
+        "shirtCenter": { "dx": 0, "dy": 0.6, "size": 0.06, "mirror": false },
+        "tie": { "dx": 0, "dy": 0.95, "w": 0.06, "h": 0.5, "mirror": false },
+        "jacket": { "dx": 0.62, "dy": 1.1, "size": 0.12, "mirror": true },
+        "hijabSides": { "dx": 0.68, "dy": -0.35, "size": 0.08, "mirror": true },
+        "hijabChin": { "dx": 0, "dy": 0.22, "size": 0.08, "mirror": false }
+      },
+      "white": { "minL": 70, "maxC": 15, "warnMinL": 55 },
+      "black": { "maxL": 30, "maxC": 12, "grayMaxL": 60, "patternMaxStdL": 9 },
+      "source": "panduan-verifikator"
+    },
+    "faceChecks": {
+      "status": "KALIBRASI",
+      "rollMaxDeg": 5,
+      "yawMaxRatio": 0.12,
+      "jawAsymMax": 0.15,
+      "mouthOpenMin": 0.04,
+      "teeth": { "minL": 62, "maxC": 22, "maxFrac": 0.2 },
+      "darkGlassesRatio": 0.45,
+      "mask": { "lighterBy": 12, "bluerBy": 12 },
+      "source": "panduan-verifikator"
+    }
   },
 
   "documents": {

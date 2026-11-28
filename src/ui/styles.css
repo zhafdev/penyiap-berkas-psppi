@@ -78,3 +78,12 @@ details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; min-h
 .toast.show { opacity: 1; }
 .muted { color: var(--mute); font-size: 14px; }
 @media (min-width: 700px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.choice { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 0 0 14px; display: grid; gap: 4px; }
+.choice legend { font-weight: 700; padding: 0 4px; }
+.choice label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.choice input { width: 22px; height: 22px; flex: none; accent-color: var(--ok); }
+.grp { margin: 18px 0 0; font-size: 15px; color: var(--mute); }
+.res + .grp { margin-top: 18px; }
+.sws { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+.sw i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); display: inline-block; }

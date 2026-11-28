@@ -41,10 +41,18 @@ export class PhotoEngine {
   }
 
   private post(msg: PhotoMsg, transfer: Transferable[] = []): Promise<PhotoResult> {
+    // `warmup` menjawab dengan result null; pemanggilnya mengabaikan hasil.
     return new Promise((res, rej) => {
       this.pending.set(msg.id, { res, rej });
       this.worker!.postMessage(msg, transfer);
     });
+  }
+
+  /** Memanaskan model di latar belakang (tanpa data pengguna). Kegagalan diabaikan. */
+  warmup(): void {
+    const id = ++this.seq;
+    if (this.worker) { this.post({ type: 'warmup', id, modelBase: modelBase() }).catch(() => {}); return; }
+    import('./detect').then((d) => d.warmup(modelBase(), rules.photo)).catch(() => {});
   }
 
   /** Mendekode file (rotasi EXIF diterapkan) lalu memproses. */
