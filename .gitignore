@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/models/
+public/pdfjs/
 tests/private/
 test-results/
 playwright-report/

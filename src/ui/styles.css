@@ -87,3 +87,18 @@ details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; min-h
 .sws { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
 .sw { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
 .sw i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); display: inline-block; }
+.docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.doc { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--bg); }
+.doc h3 { margin: 0 0 4px; }
+.doc .drop { padding: 14px; }
+.pages { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.pg { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px; width: min(100%, 150px); }
+.pg canvas { width: 100%; height: auto; display: block; background: #fff; border-radius: 4px; }
+.pg figcaption { font-size: 12px; color: var(--mute); margin: 4px 0; }
+.pgbtn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.pgbtn button { min-height: 44px; padding: 0; font-size: 18px; border-width: 1px; }
+.manual { margin-top: 10px; }
+dialog.crop { border: 0; border-radius: 12px; padding: 16px; max-width: 95vw; background: var(--bg); color: var(--ink); }
+dialog.crop::backdrop { background: rgba(0,0,0,.6); }
+dialog.crop canvas { display: block; max-width: 100%; touch-action: none; cursor: crosshair; margin: 0 auto; }
+@media (min-width: 760px) { .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -3,7 +3,8 @@ import { rules } from '../rules';
 import { photoChecks, type AttireProfile } from '../photo/checks';
 import { decodeImage, PhotoEngine } from '../photo/client';
 import type { PhotoResult } from '../photo/session';
-import { $, esc, renderChecklist, renderGroupedItems, saveBlob, toast } from './dom';
+import { $, esc, renderChecklist, renderGroupedItems } from './dom';
+import { out } from './outputs';
 import { store } from './store';
 
 const R = rules.photo;
@@ -29,7 +30,7 @@ const PATCH_COLOR: Record<string, string> = { shirt: '#00a2ff', tie: '#ff9f1a', 
 export function mountPhotoStep(root: HTMLElement) {
   root.insertAdjacentHTML('beforeend', `
 <section class="step" id="${ANCHOR}" aria-labelledby="h-foto">
-  <h2 id="h-foto">Foto formal</h2>
+  <h2 id="h-foto">Langkah 1b · Foto formal</h2>
   <p class="lead">Masukkan foto apa adanya. Alat mengganti latar yang hampir putih menjadi #FFFFFF, memotong ke rasio 3:4 dengan proporsi wajah 25–30%, lalu menyimpannya sebagai JPG di bawah 2 MB. Wajah dan pakaian tidak diubah; warna pakaian hanya diperiksa.</p>
   <fieldset class="choice" id="profil">
     <legend>Jenis pakaian di foto</legend>
@@ -112,6 +113,7 @@ export function mountPhotoStep(root: HTMLElement) {
 
   async function show(res: PhotoResult) {
     last = res;
+    out.set('foto', res.blob ? { base: 'foto_formal', ext: R.extension, blob: res.blob, order: 0 } : null);
     afterBmp?.close();
     afterBmp = res.blob ? await createImageBitmap(res.blob) : null;
     $('fotoPair').hidden = false;
@@ -224,8 +226,6 @@ export function mountPhotoStep(root: HTMLElement) {
   });
   $('guides').addEventListener('change', draw);
   $('dlFoto').addEventListener('click', () => {
-    if (!last?.blob) return;
-    saveBlob(`foto_formal_pelantikan.${R.extension}`, last.blob);
-    toast('Foto diunduh');
+    out.download('foto');
   });
 }

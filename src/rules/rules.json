@@ -23,22 +23,43 @@
     }
   ],
   "todoConfirm": [
-    { "key": "documents.*.formats", "note": "Format berkas yang diterima SIMASTER untuk ijazah, KTP, SKL, dan dokumen perubahan nama. Pengumuman kuliah perdana menyebut pdf/png/jpg; default sementara PDF." },
-    { "key": "documents.*.maxBytes", "note": "Batas ukuran per berkas di SIMASTER. Default sementara 2 MB." },
-    { "key": "photo.face.definition", "note": "Definisi tepat 'proporsi wajah 25–30%'. Default: tinggi puncak kepala sampai dagu dibagi tinggi foto, titik tengah foto di antara bibir dan dagu." },
-    { "key": "dateFormats", "note": "Format tanggal yang diminta isian SIMASTER. Aplikasi menyediakan DD-MM-YYYY dan '1 Maret 1985'." }
+    {
+      "key": "documents.*.formats",
+      "note": "Format berkas yang diterima SIMASTER untuk ijazah, KTP, SKL, dan dokumen perubahan nama. Pengumuman kuliah perdana menyebut pdf/png/jpg; default sementara PDF."
+    },
+    {
+      "key": "documents.*.maxBytes",
+      "note": "Batas ukuran per berkas di SIMASTER. Default sementara 2 MB."
+    },
+    {
+      "key": "photo.face.definition",
+      "note": "Definisi tepat 'proporsi wajah 25–30%'. Default: tinggi puncak kepala sampai dagu dibagi tinggi foto, titik tengah foto di antara bibir dan dagu."
+    },
+    {
+      "key": "dateFormats",
+      "note": "Format tanggal yang diminta isian SIMASTER. Aplikasi menyediakan DD-MM-YYYY dan '1 Maret 1985'."
+    }
   ],
-
   "photo": {
     "source": "panduan-verifikator",
     "format": "image/jpeg",
     "extension": "jpg",
     "maxBytes": 2097152,
-    "aspect": { "w": 3, "h": 4 },
-    "output": { "w": 1200, "h": 1600 },
+    "aspect": {
+      "w": 3,
+      "h": 4
+    },
+    "output": {
+      "w": 1200,
+      "h": 1600
+    },
     "workingMaxSide": 2400,
     "minLongSidePx": 600,
-    "detector": { "maxSide": 800, "inputSize": 416, "scoreThreshold": 0.35 },
+    "detector": {
+      "maxSide": 800,
+      "inputSize": 416,
+      "scoreThreshold": 0.35
+    },
     "background": {
       "hex": "#FFFFFF",
       "tolerance": 40,
@@ -49,13 +70,23 @@
       "featherTolFactor": 1.4,
       "verifyErodePx": 6,
       "whitePass": 0.98,
-      "protectBox": { "x0": 0.08, "x1": 0.92, "y0": 0.05, "y1": 1.0 },
-      "residual": { "looseTolerance": 70, "headEllipseX": 0.75, "headEllipseY": 0.62, "maxFrac": 0.01 },
+      "protectBox": {
+        "x0": 0.08,
+        "x1": 0.92,
+        "y0": 0.05,
+        "y1": 1.0
+      },
+      "residual": {
+        "looseTolerance": 70,
+        "headEllipseX": 0.75,
+        "headEllipseY": 0.62,
+        "maxFrac": 0.01
+      },
       "source": "panduan-verifikator"
     },
     "face": {
       "min": 0.25,
-      "max": 0.30,
+      "max": 0.3,
       "target": 0.275,
       "slack": 0.005,
       "definition": "Tinggi puncak kepala sampai dagu dibagi tinggi foto. Titik tengah foto jatuh di antara bibir dan dagu.",
@@ -66,16 +97,31 @@
       "source": "panduan-verifikator"
     },
     "topMarginMin": 0.04,
-    "shoulders": { "rowY": 0.93, "edgeBand": 0.06, "minBgFrac": 0.03 },
+    "shoulders": {
+      "rowY": 0.93,
+      "edgeBand": 0.06,
+      "minBgFrac": 0.03
+    },
     "tooCloseTolerance": 0.01,
-    "jpeg": { "qStart": 0.95, "qStep": 0.07, "qMin": 0.5 },
+    "jpeg": {
+      "qStart": 0.95,
+      "qStep": 0.07,
+      "qMin": 0.5
+    },
     "quality": {
       "sharpnessMin": 25,
       "saturationFail": 0.03,
       "saturationWarn": 0.08,
       "moireMax": 0.45,
-      "moireLags": [2, 6],
-      "screenBorder": { "band": 0.02, "maxL": 40, "maxStd": 15 },
+      "moireLags": [
+        2,
+        6
+      ],
+      "screenBorder": {
+        "band": 0.02,
+        "maxL": 40,
+        "maxStd": 15
+      },
       "source": "prototipe-v1"
     },
     "attire": {
@@ -83,15 +129,55 @@
       "note": "Posisi sampel dalam satuan lebar rahang (titik landmark 0 ke 16), relatif terhadap titik dagu (landmark 8). Perlu dikalibrasi dengan foto relawan.",
       "patchMinValid": 0.4,
       "regions": {
-        "shirtSides": { "dx": 0.15, "dy": 0.6, "size": 0.06, "mirror": true },
-        "shirtCenter": { "dx": 0, "dy": 0.6, "size": 0.06, "mirror": false },
-        "tie": { "dx": 0, "dy": 0.95, "w": 0.06, "h": 0.5, "mirror": false },
-        "jacket": { "dx": 0.62, "dy": 1.1, "size": 0.12, "mirror": true },
-        "hijabSides": { "dx": 0.68, "dy": -0.35, "size": 0.08, "mirror": true },
-        "hijabChin": { "dx": 0, "dy": 0.22, "size": 0.08, "mirror": false }
+        "shirtSides": {
+          "dx": 0.15,
+          "dy": 0.6,
+          "size": 0.06,
+          "mirror": true
+        },
+        "shirtCenter": {
+          "dx": 0,
+          "dy": 0.6,
+          "size": 0.06,
+          "mirror": false
+        },
+        "tie": {
+          "dx": 0,
+          "dy": 0.95,
+          "w": 0.06,
+          "h": 0.5,
+          "mirror": false
+        },
+        "jacket": {
+          "dx": 0.62,
+          "dy": 1.1,
+          "size": 0.12,
+          "mirror": true
+        },
+        "hijabSides": {
+          "dx": 0.68,
+          "dy": -0.35,
+          "size": 0.08,
+          "mirror": true
+        },
+        "hijabChin": {
+          "dx": 0,
+          "dy": 0.22,
+          "size": 0.08,
+          "mirror": false
+        }
       },
-      "white": { "minL": 70, "maxC": 15, "warnMinL": 55 },
-      "black": { "maxL": 30, "maxC": 12, "grayMaxL": 60, "patternMaxStdL": 9 },
+      "white": {
+        "minL": 70,
+        "maxC": 15,
+        "warnMinL": 55
+      },
+      "black": {
+        "maxL": 30,
+        "maxC": 12,
+        "grayMaxL": 60,
+        "patternMaxStdL": 9
+      },
       "source": "panduan-verifikator"
     },
     "faceChecks": {
@@ -100,44 +186,246 @@
       "yawMaxRatio": 0.12,
       "jawAsymMax": 0.15,
       "mouthOpenMin": 0.04,
-      "teeth": { "minL": 62, "maxC": 22, "maxFrac": 0.2 },
+      "teeth": {
+        "minL": 62,
+        "maxC": 22,
+        "maxFrac": 0.2
+      },
       "darkGlassesRatio": 0.45,
-      "mask": { "lighterBy": 12, "bluerBy": 12 },
+      "mask": {
+        "lighterBy": 12,
+        "bluerBy": 12
+      },
       "source": "panduan-verifikator"
     }
   },
-
   "documents": {
     "status": "TODO_CONFIRM",
     "source": "arahan-admin",
     "items": {
-      "ijazah": { "label": "Ijazah S1", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
-      "ktp": { "label": "KTP / KITAS", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
-      "skl": { "label": "SKL / BA / SK Yudisium Profesi Insinyur", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": true },
-      "perubahanNama": { "label": "Dokumen perubahan nama (opsional)", "targetFormat": "pdf", "formats": ["pdf", "jpg", "png"], "maxBytes": 2097152, "required": false }
+      "ijazah": {
+        "label": "Ijazah S1",
+        "fileName": "ijazah_s1",
+        "targetFormat": "pdf",
+        "formats": [
+          "pdf",
+          "jpg",
+          "png"
+        ],
+        "maxBytes": 2097152,
+        "required": true,
+        "assumedLongSideIn": 11.69,
+        "hint": "Ijazah S1 asli atau fotokopi yang dilegalisir. Boleh beberapa foto (misalnya depan dan halaman legalisir).",
+        "checklist": [
+          "Ijazah S1, bukan S2/S3 dan bukan terjemahan",
+          "Scan ijazah asli, atau fotokopi yang dilegalisir dengan cap dan tanda tangan terbaca",
+          "Ijazah S1 luar negeri sudah disetarakan (centang juga jika ijazah dari dalam negeri)"
+        ]
+      },
+      "ktp": {
+        "label": "KTP / KITAS",
+        "fileName": "ktp",
+        "targetFormat": "pdf",
+        "formats": [
+          "pdf",
+          "jpg",
+          "png"
+        ],
+        "maxBytes": 2097152,
+        "required": true,
+        "assumedLongSideIn": 3.37,
+        "hint": "Scan atau foto KTP (KITAS untuk WNA).",
+        "checklist": [
+          "KTP atau KITAS, bukan KK, KTM, kartu kredit, atau kartu ATM",
+          "Seluruh kartu terlihat dan tulisannya terbaca"
+        ]
+      },
+      "skl": {
+        "label": "SKL / BA / SK Yudisium",
+        "fileName": "skl_profesi_insinyur",
+        "targetFormat": "pdf",
+        "formats": [
+          "pdf",
+          "jpg",
+          "png"
+        ],
+        "maxBytes": 2097152,
+        "required": true,
+        "assumedLongSideIn": 11.69,
+        "hint": "SKL Program Profesi Insinyur yang dikirim admin lewat email setelah yudisium.",
+        "checklist": [
+          "SKL, berita acara, atau SK yudisium Program Profesi Insinyur dari email admin",
+          "Bukan transkrip dan bukan SKL/BA yudisium S1"
+        ]
+      },
+      "perubahanNama": {
+        "label": "Dokumen perubahan nama",
+        "fileName": "dokumen_perubahan_nama",
+        "targetFormat": "pdf",
+        "formats": [
+          "pdf",
+          "jpg",
+          "png"
+        ],
+        "maxBytes": 2097152,
+        "required": false,
+        "assumedLongSideIn": 11.69,
+        "hint": "Opsional. Wajib jika nama, tempat, atau tanggal lahir berbeda dari ijazah S1 dan mengacu ke akta.",
+        "checklist": [
+          "Surat pernyataan bermeterai dan akta atau putusan pengadilan ada dalam satu berkas"
+        ]
+      }
     },
     "minDpi": 150,
     "targetDpi": 200,
-    "minLongSidePx": 1600
+    "minLongSidePx": 1600,
+    "compression": {
+      "qualities": [
+        0.85,
+        0.75,
+        0.65,
+        0.55
+      ],
+      "scaleStep": 0.85,
+      "renderMaxPx": 3000,
+      "sizeMargin": 0.97,
+      "source": "prototipe-v1"
+    },
+    "note": "Batas resolusi: sisi panjang minimal max(minLongSidePx, minDpi x assumedLongSideIn), tetapi tidak lebih besar dari ukuran asli. assumedLongSideIn dipakai untuk gambar tanpa ukuran fisik (A4 = 11,69 inci; KTP = 3,37 inci)."
   },
-
-  "dateFormats": { "status": "TODO_CONFIRM", "short": "DD-MM-YYYY", "long": "D MMMM YYYY" },
-
+  "dateFormats": {
+    "status": "TODO_CONFIRM",
+    "short": "DD-MM-YYYY",
+    "long": "D MMMM YYYY"
+  },
   "biodata": {
     "source": "panduan-verifikator",
     "nikLength": 16,
     "postalCodeLength": 5,
     "linkedinPrefix": "https://www.linkedin.com/in/",
-    "dashFields": ["judulTaId", "judulTaEn"],
-    "dashIfWni": ["paspor", "paspor_berlaku"],
-    "gelarDepan": ["ir", "dr", "drs", "dra", "prof", "drg", "dr. ir"],
-    "gelarDepanPeringatan": ["h", "hj"],
-    "gelarBelakang": ["s.t", "st", "s.t.", "m.t", "mt", "m.t.", "s.si", "s.kom", "skom", "s.e", "se", "s.h", "sh", "s.pd", "s.p", "s.ars", "s.tp", "s.hut", "s.pt", "s.kel", "m.sc", "msc", "m.eng", "meng", "b.sc", "bsc", "b.eng", "beng", "m.m", "mm", "mba", "m.ba", "ph.d", "phd", "ipm", "ipu", "ipp", "a.md", "amd", "m.kom", "m.si", "m.ars", "d.sc", "dsc"],
-    "provinsi": ["aceh", "sumatera utara", "sumatera barat", "riau", "jambi", "sumatera selatan", "bengkulu", "lampung", "kepulauan bangka belitung", "bangka belitung", "kepulauan riau", "dki jakarta", "jawa barat", "jawa tengah", "di yogyakarta", "daerah istimewa yogyakarta", "jawa timur", "banten", "bali", "nusa tenggara barat", "nusa tenggara timur", "ntb", "ntt", "kalimantan barat", "kalimantan tengah", "kalimantan selatan", "kalimantan timur", "kalimantan utara", "sulawesi utara", "sulawesi tengah", "sulawesi selatan", "sulawesi tenggara", "gorontalo", "sulawesi barat", "maluku", "maluku utara", "papua", "papua barat", "papua selatan", "papua tengah", "papua pegunungan", "papua barat daya"],
-    "provinsiJugaKota": ["bengkulu", "jambi", "gorontalo"],
-    "ejaanPeringatan": [{ "pola": "^me(k|kk)ah$", "saran": "Makkah" }]
+    "dashFields": [
+      "judulTaId",
+      "judulTaEn"
+    ],
+    "dashIfWni": [
+      "paspor",
+      "paspor_berlaku"
+    ],
+    "gelarDepan": [
+      "ir",
+      "dr",
+      "drs",
+      "dra",
+      "prof",
+      "drg",
+      "dr. ir"
+    ],
+    "gelarDepanPeringatan": [
+      "h",
+      "hj"
+    ],
+    "gelarBelakang": [
+      "s.t",
+      "st",
+      "s.t.",
+      "m.t",
+      "mt",
+      "m.t.",
+      "s.si",
+      "s.kom",
+      "skom",
+      "s.e",
+      "se",
+      "s.h",
+      "sh",
+      "s.pd",
+      "s.p",
+      "s.ars",
+      "s.tp",
+      "s.hut",
+      "s.pt",
+      "s.kel",
+      "m.sc",
+      "msc",
+      "m.eng",
+      "meng",
+      "b.sc",
+      "bsc",
+      "b.eng",
+      "beng",
+      "m.m",
+      "mm",
+      "mba",
+      "m.ba",
+      "ph.d",
+      "phd",
+      "ipm",
+      "ipu",
+      "ipp",
+      "a.md",
+      "amd",
+      "m.kom",
+      "m.si",
+      "m.ars",
+      "d.sc",
+      "dsc"
+    ],
+    "provinsi": [
+      "aceh",
+      "sumatera utara",
+      "sumatera barat",
+      "riau",
+      "jambi",
+      "sumatera selatan",
+      "bengkulu",
+      "lampung",
+      "kepulauan bangka belitung",
+      "bangka belitung",
+      "kepulauan riau",
+      "dki jakarta",
+      "jawa barat",
+      "jawa tengah",
+      "di yogyakarta",
+      "daerah istimewa yogyakarta",
+      "jawa timur",
+      "banten",
+      "bali",
+      "nusa tenggara barat",
+      "nusa tenggara timur",
+      "ntb",
+      "ntt",
+      "kalimantan barat",
+      "kalimantan tengah",
+      "kalimantan selatan",
+      "kalimantan timur",
+      "kalimantan utara",
+      "sulawesi utara",
+      "sulawesi tengah",
+      "sulawesi selatan",
+      "sulawesi tenggara",
+      "gorontalo",
+      "sulawesi barat",
+      "maluku",
+      "maluku utara",
+      "papua",
+      "papua barat",
+      "papua selatan",
+      "papua tengah",
+      "papua pegunungan",
+      "papua barat daya"
+    ],
+    "provinsiJugaKota": [
+      "bengkulu",
+      "jambi",
+      "gorontalo"
+    ],
+    "ejaanPeringatan": [
+      {
+        "pola": "^me(k|kk)ah$",
+        "saran": "Makkah"
+      }
+    ]
   },
-
   "links": {
     "panduan": "https://sobat.ft.ugm.ac.id/",
     "simaster": "https://simaster.ugm.ac.id/"

@@ -2,7 +2,7 @@
 
 Aplikasi web statis yang menyiapkan foto, biodata, dan berkas pendaftaran pelantikan calon insinyur sebelum diunggah ke SIMASTER. Semua pemrosesan terjadi di perangkat pengguna; tidak ada server, database, analytics, atau CDN saat runtime.
 
-> Status: **tahap 2 dari 7**: pipeline foto dengan 68 landmark, pemeriksaan warna pakaian, gigi, pose, kacamata gelap, masker, dan indikasi foto repro. README lengkap (deploy, mode uji) menyusul di tahap 7.
+> Status: **tahap 3 dari 7**: pipeline foto (tahap 1–2) dan konversi dokumen: gambar, HEIC, atau PDF menjadi PDF ≤ batas ukuran tanpa melewati lantai keterbacaan, dengan putar, potong, urutkan halaman, dan unduh satuan atau ZIP. README lengkap (deploy, mode uji) menyusul di tahap 7.
 
 ## Menjalankan lokal
 
@@ -53,12 +53,21 @@ Ambang di `photo.attire` dan `photo.faceChecks` baru diuji pada potret sintetis.
 - `photo.faceChecks`: batas kemiringan, menoleh, gigi, kacamata gelap, dan masker.
 - `photo.quality.moireMax`, `screenBorder`: indikasi foto repro/scan.
 
+## Konversi dokumen
+
+- Gambar (JPG, PNG, WEBP, HEIC) dan PDF diubah menjadi satu PDF per dokumen. Beberapa file digabung sesuai urutan halaman.
+- PDF yang sudah ≤ batas dan tidak diubah dipakai apa adanya. PDF yang lebih besar dirender ulang lalu dikompres.
+- Kompresi menurunkan kualitas JPEG dulu (`documents.compression.qualities`), lalu resolusi bertahap. Resolusi tidak pernah turun di bawah `max(minLongSidePx, minDpi × assumedLongSideIn)` (sekitar 150 dpi untuk A4). Jika tetap terlalu besar, alat melaporkan Perbaiki dengan langkahnya, bukan diam-diam merusak keterbacaan.
+- HEIC dari iPhone: Safari membukanya sendiri; peramban lain memakai libheif (wasm, LGPL-3.0) di Web Worker terpisah. **Belum diuji dengan file HEIC asli** (hanya jalur muat dan parsing kontainer yang sudah diuji).
+- Klasifikasi jenis dokumen dengan OCR menyusul di tahap 4.
+
 ## Struktur
 
 ```
 src/
   rules/        rules.json + validator
   photo/        background, metrics, pipeline (murni), checks, detect, session, worker, client
+  docs/         plan (batas resolusi), fit (kompresi), pdf, render, load (pdf.js, HEIC), worker
   core/         tipe hasil pemeriksaan (Lolos / Perbaiki / Perhatikan / Cek sendiri)
   ui/           langkah-langkah halaman dan ringkasan status
   util/         helper canvas (thread utama dan Web Worker)

@@ -18,6 +18,10 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@vladmandic/face-api": "1.7.15"
+    "@vladmandic/face-api": "1.7.15",
+    "jszip": "3.10.2",
+    "libheif-js": "1.23.5",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
   }
 }
