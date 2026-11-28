@@ -96,7 +96,7 @@ describe('uji foto pada potret sintetis (alur sama dengan mode uji)', () => {
     for (const r of runs.slice(0, 2)) expect(r.audit!.changed).toBe(0);
     expect(rep.autoFix.passed).toBe(2);
     expect(rep.timeMs.p95).not.toBeNull();
-  });
+  }, 30_000); // enam potret sintetis diproses penuh; beri ruang saat CPU sibuk (CI)
 });
 
 describe('uji isian biodata (DR-01 nama/TTL, LinkedIn)', () => {

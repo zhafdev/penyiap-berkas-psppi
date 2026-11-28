@@ -65,9 +65,15 @@ export function mountPhotoStep(root: HTMLElement) {
 </section>`);
 
   const engine = new PhotoEngine();
-  // Panaskan model saat peramban senggang, supaya foto pertama tidak menunggu kompilasi shader.
-  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1500));
-  idle(() => engine.warmup());
+  // Panaskan model saat bagian foto mendekati layar (bukan saat halaman dibuka), supaya foto pertama
+  // tidak menunggu kompilasi shader tetapi HP tidak memuat semua model sekaligus.
+  const sec = document.getElementById(ANCHOR)!;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); engine.warmup(); } }, { rootMargin: '600px 0px' });
+    io.observe(sec);
+  } else engine.warmup();
+  // Memilih file juga memicu pemanasan (jika belum).
+  sec.addEventListener('pointerdown', () => engine.warmup(), { once: true });
   let last: PhotoResult | null = null;
   let items: CheckItem[] = [];
   let profile: AttireProfile = null;

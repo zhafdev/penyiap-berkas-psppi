@@ -7,6 +7,27 @@ type FaceApi = typeof FaceApiNS;
 let loading: Promise<FaceApi> | null = null;
 export let backendName = '';
 
+// Tipe tf dari face-api tidak memuat API backend, padahal fungsinya ada.
+interface TfLite {
+  setBackend(b: string): Promise<boolean>; ready(): Promise<void>; getBackend(): string;
+  ones(s: number[]): unknown; add(a: unknown, b: unknown): { dataSync(): ArrayLike<number>; dispose(): void };
+}
+const tfOf = (faceapi: FaceApi) => faceapi.tf as unknown as TfLite;
+
+/** Jalankan `fn`; jika gagal di WebGL, pindah ke CPU lalu ulangi sekali. */
+async function withCpuFallback<T>(faceapi: FaceApi, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    const tf = tfOf(faceapi);
+    if (tf.getBackend() !== 'webgl') throw e;
+    await tf.setBackend('cpu');
+    await tf.ready();
+    backendName = tf.getBackend();
+    return fn();
+  }
+}
+
 /**
  * Memuat face-api dan model dari aset sendiri (`modelBase`, URL absolut).
  * Di Web Worker tidak ada DOM, jadi lingkungan face-api diisi dengan OffscreenCanvas.
@@ -30,10 +51,14 @@ export function loadDetector(modelBase: string): Promise<FaceApi> {
         readFile: nope as never,
       });
     }
-    // Tipe tf dari face-api tidak memuat API backend, padahal fungsinya ada.
-    const tf = faceapi.tf as unknown as { setBackend(b: string): Promise<boolean>; ready(): Promise<void>; getBackend(): string };
+    const tf = tfOf(faceapi);
     try {
       if (!(await tf.setBackend('webgl'))) throw new Error('webgl');
+      await tf.ready();
+      // Uji kecil: sebagian perangkat (dan Chromium headless) punya WebGL yang gagal mengompilasi shader.
+      const t = tf.add(tf.ones([2, 2]), tf.ones([2, 2]));
+      const v = t.dataSync(); t.dispose();
+      if (v[0] !== 2) throw new Error('webgl salah hitung');
     } catch {
       await tf.setBackend('cpu');
     }
@@ -53,12 +78,17 @@ export async function detectFaces(c: AnyCanvas, R: PhotoRules, modelBase: string
   const small = toWorkingCanvas(c, R.detector.maxSide);
   const k = c.width / small.width;
   const id = ctx2d(small).getImageData(0, 0, small.width, small.height);
-  const t = faceapi.tf.browser.fromPixels(id);
-  try {
-    const dets = await faceapi
-      .detectAllFaces(t as never, new faceapi.TinyFaceDetectorOptions({ inputSize: R.detector.inputSize, scoreThreshold: R.detector.scoreThreshold }))
-      .withFaceLandmarks(true);
-    return dets
+  const dets = await withCpuFallback(faceapi, async () => {
+    const t = faceapi.tf.browser.fromPixels(id);
+    try {
+      return await faceapi
+        .detectAllFaces(t as never, new faceapi.TinyFaceDetectorOptions({ inputSize: R.detector.inputSize, scoreThreshold: R.detector.scoreThreshold }))
+        .withFaceLandmarks(true);
+    } finally {
+      t.dispose();
+    }
+  });
+  return dets
       .map((d) => {
         const b = d.detection.box;
         return {
@@ -68,9 +98,6 @@ export async function detectFaces(c: AnyCanvas, R: PhotoRules, modelBase: string
         };
       })
       .sort((a, b) => b.box.w * b.box.h - a.box.w * a.box.h);
-  } finally {
-    t.dispose();
-  }
 }
 
 let warming: Promise<void> | null = null;
@@ -88,13 +115,15 @@ export function warmup(modelBase: string, R: PhotoRules): Promise<void> {
     const x = ctx2d(c);
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#d6aa8c'; x.beginPath(); x.ellipse(c.width / 2, c.height * 0.4, c.width * 0.12, c.height * 0.12, 0, 0, 7); x.fill();
-    const t = faceapi.tf.browser.fromPixels(ctx2d(c).getImageData(0, 0, c.width, c.height));
-    const tf = faceapi.tf as unknown as { zeros(s: number[], d: string): { dispose(): void } };
-    const b = tf.zeros([112, 112, 3], 'int32');
-    try {
-      await faceapi.detectAllFaces(t as never, new faceapi.TinyFaceDetectorOptions({ inputSize: R.detector.inputSize, scoreThreshold: R.detector.scoreThreshold }));
-      await faceapi.nets.faceLandmark68TinyNet.detectLandmarks(b as never);
-    } finally { t.dispose(); b.dispose(); }
+    const id = ctx2d(c).getImageData(0, 0, c.width, c.height);
+    await withCpuFallback(faceapi, async () => {
+      const t = faceapi.tf.browser.fromPixels(id);
+      const b = (faceapi.tf as unknown as { zeros(s: number[], d: string): { dispose(): void } }).zeros([112, 112, 3], 'int32');
+      try {
+        await faceapi.detectAllFaces(t as never, new faceapi.TinyFaceDetectorOptions({ inputSize: R.detector.inputSize, scoreThreshold: R.detector.scoreThreshold }));
+        await faceapi.nets.faceLandmark68TinyNet.detectLandmarks(b as never);
+      } finally { t.dispose(); b.dispose(); }
+    });
   })().catch(() => { warming = null; });
   return warming;
 }
