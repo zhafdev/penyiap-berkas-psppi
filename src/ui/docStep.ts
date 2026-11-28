@@ -4,6 +4,10 @@ import { DocEngine } from '../docs/client';
 import { loadFile, type LoadedFile } from '../docs/load';
 import { DOC_KINDS, type DocKind } from '../docs/plan';
 import { renderPage, type PageJob, type Rotation } from '../docs/render';
+import type { CheckItem } from '../core/result';
+import { classify } from '../ocr/classify';
+import { recognize, warmupOcr } from '../ocr/engine';
+import { bus } from './bus';
 import { openCrop } from './cropDialog';
 import { esc, renderChecklist, renderGroupedItems, toast } from './dom';
 import { out } from './outputs';
@@ -23,7 +27,13 @@ interface DocState {
   blob: Blob | null;
   busy: boolean;
   run: number;
+  /** Hasil klasifikasi OCR (ijazah/KTP/SKL). */
+  ocrItems: CheckItem[];
+  ocrBusy: boolean;
 }
+
+/** Dokumen yang dibaca OCR: klasifikasi jenis, dan ijazah/KTP untuk isi otomatis biodata. */
+const OCR_KINDS = new Set<DocKind>(['ijazah', 'ktp', 'skl']);
 
 let pageKey = 0;
 
@@ -42,7 +52,7 @@ export function mountDocStep(root: HTMLElement) {
 
   for (const kind of DOC_KINDS) {
     const it = D.items[kind];
-    states.set(kind, { files: [], pages: [], originalPdf: null, edited: false, outcome: null, blob: null, busy: false, run: 0 });
+    states.set(kind, { files: [], pages: [], originalPdf: null, edited: false, outcome: null, blob: null, busy: false, run: 0, ocrItems: [], ocrBusy: false });
     grid.insertAdjacentHTML('beforeend', `
 <article class="doc" id="doc-${kind}" aria-labelledby="h-${kind}">
   <h3 id="h-${kind}">${esc(it.label)}${it.required ? '' : ' <small class="muted">(opsional)</small>'}</h3>
@@ -75,7 +85,7 @@ export function mountDocStep(root: HTMLElement) {
     const used = it.required || s.pages.length > 0;
     store.set(`doc-${kind}`, {
       anchor: `doc-${kind}`,
-      items: s.outcome && !s.busy ? docChecks(kind, s.outcome, D) : [],
+      items: s.outcome && !s.busy ? [...docChecks(kind, s.outcome, D), ...s.ocrItems] : [],
       missing: it.required && !s.blob ? [it.label] : [],
       manual: used ? manual.get(kind)! : [],
     });
@@ -116,9 +126,11 @@ export function mountDocStep(root: HTMLElement) {
     q(`[data-res="${kind}"]`).innerHTML = '';
     report(kind);
     if (!s.pages.length) {
-      s.busy = false; s.outcome = null; s.blob = null;
+      s.busy = false; s.outcome = null; s.blob = null; s.ocrItems = [];
       setStatus(kind, '');
       out.set(kind, null);
+      bus.emit('doc', { kind, ready: false });
+      if (OCR_KINDS.has(kind)) bus.emit('ocr', { kind, page: null, image: null });
       report(kind);
       return;
     }
@@ -143,8 +155,10 @@ export function mountDocStep(root: HTMLElement) {
       s.blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
       out.set(kind, { base: it.fileName, ext: 'pdf', blob: s.blob, order: DOC_KINDS.indexOf(kind) + 1 });
       setStatus(kind, esc(`${fmtBytes(inputBytes)} → ${fmtBytes(outcome.bytes)} · PDF · ${outcome.pages} halaman`));
-      q(`[data-res="${kind}"]`).innerHTML = renderGroupedItems(docChecks(kind, outcome, D));
+      renderRes(kind);
       q(`[data-actions="${kind}"]`).hidden = false;
+      bus.emit('doc', { kind, ready: true });
+      if (OCR_KINDS.has(kind)) void runOcr(kind, run);
     } catch (e) {
       if (run !== s.run) return;
       s.outcome = null; s.blob = null;
@@ -152,6 +166,33 @@ export function mountDocStep(root: HTMLElement) {
       setStatus(kind, esc(`Gagal mengonversi. ${e instanceof Error ? e.message : e}`));
     } finally {
       if (run === s.run) { s.busy = false; report(kind); }
+    }
+  }
+
+  function renderRes(kind: DocKind) {
+    const s = states.get(kind)!;
+    if (!s.outcome) return;
+    const ocrNote = s.ocrBusy ? [{ id: 'jenis', status: 'cek' as const, title: 'Membaca tulisan untuk memeriksa jenis dokumen…' }] : s.ocrItems;
+    q(`[data-res="${kind}"]`).innerHTML = renderGroupedItems([...docChecks(kind, s.outcome, D), ...ocrNote]);
+  }
+
+  /** OCR halaman pertama: klasifikasi jenis (peringatan) dan kirim hasil ke langkah biodata. */
+  async function runOcr(kind: DocKind, run: number) {
+    const s = states.get(kind)!;
+    if (!s.pages.length) return;
+    s.ocrBusy = true; s.ocrItems = [];
+    renderRes(kind);
+    try {
+      const image = renderPage(s.pages[0], rules.ocr.renderLongSide);
+      const page = await recognize(image);
+      if (run !== s.run) return;
+      s.ocrItems = classify(kind as 'ijazah' | 'ktp' | 'skl', page);
+      bus.emit('ocr', { kind, page, image });
+    } catch (e) {
+      if (run !== s.run) return;
+      s.ocrItems = [{ id: 'jenis', status: 'cek', title: 'Tulisan belum bisa dibaca otomatis', detail: e instanceof Error ? e.message : String(e) }];
+    } finally {
+      if (run === s.run) { s.ocrBusy = false; renderRes(kind); report(kind); }
     }
   }
 
@@ -163,6 +204,8 @@ export function mountDocStep(root: HTMLElement) {
 
   async function addFiles(kind: DocKind, files: File[]) {
     const s = states.get(kind)!;
+    // Muat OCR (~8 MB aset sendiri) baru saat dokumen pertama masuk, bukan saat halaman dibuka.
+    if (OCR_KINDS.has(kind)) warmupOcr();
     setStatus(kind, '<span class="spin"></span>Membuka berkas…');
     const errors: string[] = [];
     for (const f of files) {

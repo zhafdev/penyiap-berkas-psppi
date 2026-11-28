@@ -18,10 +18,14 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/ind": "1.0.0",
     "@vladmandic/face-api": "1.7.15",
     "jszip": "3.10.2",
     "libheif-js": "1.23.5",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "7.0.0"
   }
 }

@@ -74,7 +74,7 @@
         "x0": 0.08,
         "x1": 0.92,
         "y0": 0.05,
-        "y1": 1.0
+        "y1": 1
       },
       "residual": {
         "looseTolerance": 70,
@@ -429,5 +429,83 @@
   "links": {
     "panduan": "https://sobat.ft.ugm.ac.id/",
     "simaster": "https://simaster.ugm.ac.id/"
+  },
+  "classify": {
+    "status": "KALIBRASI",
+    "note": "Klasifikasi jenis dokumen dari teks OCR halaman pertama. Hanya peringatan (Perhatikan), tidak memblokir. Pola = regex, huruf besar, setelah 0→O, 1→I, 5→S.",
+    "source": "panduan-verifikator",
+    "ijazah": {
+      "expect": "IJAZAH|SARJANA|S\\.\\s?T\\b|BACHELOR",
+      "expectMsg": "Tidak ditemukan kata IJAZAH atau SARJANA.",
+      "warn": [
+        {
+          "pola": "MAGISTER|DOKTOR|\\bMASTER\\b|DOCTOR|M\\.\\s?T\\.|M\\.\\s?ENG|M\\.\\s?SC",
+          "pesan": "Terdeteksi kata magister/doktor. Ketentuan meminta ijazah S1.",
+          "judul": "Ijazah keliru: tampak ijazah S2/S3"
+        },
+        {
+          "pola": "TERJEMAHAN|TRANSLATION|TRANSLATED|PENERJEMAH",
+          "pesan": "Terdeteksi kata terjemahan. Unggah ijazah asli atau fotokopi legalisir, bukan terjemahan.",
+          "judul": "Ijazah keliru: tampak terjemahan"
+        },
+        {
+          "pola": "TRANSKRIP|TRANSCRIPT|INDEKS PRESTASI",
+          "pesan": "Dokumen ini tampak seperti transkrip nilai.",
+          "judul": "Ijazah keliru: tampak transkrip"
+        },
+        {
+          "pola": "TAGIHAN|BILLING|STATEMENT|KARTU KREDIT",
+          "pesan": "Dokumen ini tampak seperti tagihan, bukan ijazah.",
+          "judul": "Ijazah keliru: bukan ijazah"
+        }
+      ],
+      "foreign": "BACHELOR|DEGREE|UNIVERSITY OF",
+      "local": "IJAZAH|SARJANA|REPUBLIK INDONESIA",
+      "equivalence": "PENYETARAAN|DISETARAKAN|SETARA"
+    },
+    "ktp": {
+      "expect": "\\bNIK\\b|PROVINSI|KABUPATEN|\\bKOTA\\b",
+      "expectMsg": "Tidak ditemukan NIK, PROVINSI, atau KABUPATEN/KOTA.",
+      "warn": [
+        {
+          "pola": "KARTU KELUARGA|NO\\.?\\s?KK\\b|KEPALA KELUARGA",
+          "pesan": "Terdeteksi Kartu Keluarga.",
+          "judul": "Bukan KTP: tampak Kartu Keluarga"
+        },
+        {
+          "pola": "KARTU TANDA MAHASISWA|KARTU MAHASISWA|STUDENT ID|\\bKTM\\b|\\bNIM\\b",
+          "pesan": "Terdeteksi kartu mahasiswa.",
+          "judul": "Bukan KTP: tampak kartu mahasiswa"
+        },
+        {
+          "pola": "VALID THRU|GOOD THRU|DEBIT|CREDIT|VISA|MASTERCARD|\\bGPN\\b",
+          "pesan": "Terdeteksi pola kartu bank.",
+          "judul": "Bukan KTP: tampak kartu bank"
+        }
+      ]
+    },
+    "skl": {
+      "expect": "PROFESI INSINYUR|PROFESSIONAL ENGINEER",
+      "expectMsg": "Tidak ditemukan kata PROFESI INSINYUR.",
+      "warn": [
+        {
+          "pola": "TRANSKRIP|TRANSCRIPT|INDEKS PRESTASI",
+          "pesan": "Dokumen ini tampak seperti transkrip.",
+          "judul": "Tampak transkrip, bukan SKL"
+        }
+      ],
+      "sarjanaTanpaProfesi": "SARJANA"
+    }
+  },
+  "ocr": {
+    "lowConf": 80,
+    "renderLongSide": 2200,
+    "langs": [
+      "ind",
+      "eng"
+    ],
+    "status": "KALIBRASI",
+    "note": "Isian dengan keyakinan OCR di bawah lowConf ditandai cek ulang dan menampilkan potongan gambar asal.",
+    "source": "prototipe-v1"
   }
 }

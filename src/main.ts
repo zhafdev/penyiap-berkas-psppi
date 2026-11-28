@@ -1,6 +1,7 @@
 import './ui/styles.css';
 import { rules, validateRules } from './rules';
 import { $, esc } from './ui/dom';
+import { mountBiodataStep } from './ui/biodataStep';
 import { mountDocStep } from './ui/docStep';
 import { mountPhotoStep } from './ui/photoStep';
 import { mountSummary } from './ui/summary';
@@ -14,4 +15,5 @@ $('rulesInfo').innerHTML = esc(`Aturan versi ${rules.version}${src ? `, mengacu 
 const app = $('app');
 mountDocStep(app);
 mountPhotoStep(app);
+mountBiodataStep(app);
 mountSummary();

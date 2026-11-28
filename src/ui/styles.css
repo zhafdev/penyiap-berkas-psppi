@@ -102,3 +102,26 @@ dialog.crop { border: 0; border-radius: 12px; padding: 16px; max-width: 95vw; ba
 dialog.crop::backdrop { background: rgba(0,0,0,.6); }
 dialog.crop canvas { display: block; max-width: 100%; touch-action: none; cursor: crosshair; margin: 0 auto; }
 @media (min-width: 760px) { .docs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fields { display: grid; gap: 4px; margin-top: 8px; }
+.frow { border-bottom: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; }
+.flabel { font-weight: 600; font-size: 15px; }
+.flabel small { display: block; color: var(--mute); font-weight: 400; font-size: 13px; }
+.fin { display: grid; gap: 4px; }
+.fin input, .fin select, .fin textarea { width: 100%; font: inherit; font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+.fin input:disabled { opacity: .55; }
+.src { font-size: 13px; color: var(--mute); }
+.src .low { color: var(--warn); }
+.ocrcrop { display: grid; gap: 4px; }
+.ocrcrop canvas { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.cands { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ready { font-size: 15px; overflow-wrap: anywhere; }
+.ready b { font-weight: 700; }
+.ready button { margin-left: 6px; }
+.tablewrap { overflow-x: auto; }
+table.xc { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 6px; }
+table.xc th, table.xc td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.xc thead th { font-size: 13px; color: var(--mute); font-weight: 500; }
+del { background: var(--badbg); color: var(--bad); text-decoration: line-through; }
+ins { background: var(--warnbg); color: var(--warn); text-decoration: underline; }
+@media (min-width: 760px) { .frow { grid-template-columns: 220px minmax(0, 1fr); column-gap: 16px; } .frow > :not(.flabel) { grid-column: 2; } .frow > .flabel { grid-row: 1 / span 5; } }
+mark { background: var(--badbg); color: var(--bad); padding: 0 2px; border-radius: 3px; }

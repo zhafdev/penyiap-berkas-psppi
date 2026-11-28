@@ -18,6 +18,14 @@ const copies = [
   ['pdfjs-dist/standard_fonts', 'pdfjs/standard_fonts'],
   ['pdfjs-dist/wasm', 'pdfjs/wasm'],
   ['pdfjs-dist/iccs', 'pdfjs/iccs'],
+  // tesseract.js: worker, core (wasm, varian LSTM/SIMD), dan data bahasa ind + eng (best_int, LSTM)
+  ['tesseract.js/dist/worker.min.js', 'tesseract/worker.min.js'],
+  // Hanya varian *.wasm.js (wasm tertanam), LSTM saja; dipilih otomatis sesuai dukungan SIMD perangkat.
+  ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract/core/tesseract-core-lstm.wasm.js'],
+  ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract/core/tesseract-core-simd-lstm.wasm.js'],
+  ['tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js', 'tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js'],
+  ['@tesseract.js-data/ind/4.0.0_best_int/ind.traineddata.gz', 'tesseract/lang/ind.traineddata.gz'],
+  ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'tesseract/lang/eng.traineddata.gz'],
 ];
 
 let n = 0;

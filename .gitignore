@@ -2,6 +2,7 @@ node_modules/
 dist/
 public/models/
 public/pdfjs/
+public/tesseract/
 tests/private/
 test-results/
 playwright-report/

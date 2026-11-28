@@ -2,7 +2,7 @@
 
 Aplikasi web statis yang menyiapkan foto, biodata, dan berkas pendaftaran pelantikan calon insinyur sebelum diunggah ke SIMASTER. Semua pemrosesan terjadi di perangkat pengguna; tidak ada server, database, analytics, atau CDN saat runtime.
 
-> Status: **tahap 3 dari 7**: pipeline foto (tahap 1–2) dan konversi dokumen: gambar, HEIC, atau PDF menjadi PDF ≤ batas ukuran tanpa melewati lantai keterbacaan, dengan putar, potong, urutkan halaman, dan unduh satuan atau ZIP. README lengkap (deploy, mode uji) menyusul di tahap 7.
+> Status: **tahap 4 dari 7**: pipeline foto, konversi dokumen, dan OCR di peramban yang mengisi biodata otomatis dari ijazah dan KTP, dengan cek silang dan diff per karakter. README lengkap (deploy, mode uji) menyusul di tahap 7.
 
 ## Menjalankan lokal
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-`npm install` otomatis menyalin model deteksi wajah dari `node_modules` ke `public/models/` (`scripts/copy-assets.mjs`).
+`npm install` otomatis menyalin aset runtime dari `node_modules` ke `public/` (`scripts/copy-assets.mjs`): model deteksi wajah, data pdf.js, serta worker, core, dan data bahasa tesseract. Semuanya di-self-host; tidak ada CDN saat runtime.
 
 ```powershell
 npm test
@@ -58,8 +58,15 @@ Ambang di `photo.attire` dan `photo.faceChecks` baru diuji pada potret sintetis.
 - Gambar (JPG, PNG, WEBP, HEIC) dan PDF diubah menjadi satu PDF per dokumen. Beberapa file digabung sesuai urutan halaman.
 - PDF yang sudah ≤ batas dan tidak diubah dipakai apa adanya. PDF yang lebih besar dirender ulang lalu dikompres.
 - Kompresi menurunkan kualitas JPEG dulu (`documents.compression.qualities`), lalu resolusi bertahap. Resolusi tidak pernah turun di bawah `max(minLongSidePx, minDpi × assumedLongSideIn)` (sekitar 150 dpi untuk A4). Jika tetap terlalu besar, alat melaporkan Perbaiki dengan langkahnya, bukan diam-diam merusak keterbacaan.
-- HEIC dari iPhone: Safari membukanya sendiri; peramban lain memakai libheif (wasm, LGPL-3.0) di Web Worker terpisah. **Belum diuji dengan file HEIC asli** (hanya jalur muat dan parsing kontainer yang sudah diuji).
-- Klasifikasi jenis dokumen dengan OCR menyusul di tahap 4.
+- HEIC dari iPhone: Safari membukanya sendiri; peramban lain memakai libheif (wasm, LGPL-3.0) di Web Worker terpisah. Sudah diuji dengan satu file HEIC asli di Chrome.
+
+## OCR dan biodata
+
+- tesseract.js (ind + eng, LSTM `best_int`) berjalan di Web Worker. `corePath` dan `langPath` selalu menunjuk ke aset sendiri (tanpa itu tesseract.js memuat dari CDN), dan `cacheMethod: 'none'` mencegah penyimpanan ke IndexedDB. OCR baru dimuat saat dokumen pertama masuk.
+- Halaman pertama ijazah, KTP, dan SKL dibaca untuk klasifikasi jenis dokumen (`classify` di rules.json; hanya peringatan). Ijazah dan KTP juga mengisi biodata otomatis.
+- Minimisasi data: dari KTP hanya diambil NIK, nama, tempat/tanggal lahir, alamat, dan kewarganegaraan. Baris agama, status perkawinan, pekerjaan, golongan darah, dan jenis kelamin dilewati. Teks OCR mentah tidak pernah ditampilkan atau disimpan.
+- Isian berkeyakinan di bawah `ocr.lowConf` ditandai "cek ulang" dan menampilkan potongan gambar asal. Semua isian tetap bisa diedit; isian yang diketik pengguna tidak ditimpa hasil OCR.
+- Cek silang ijazah S1 (acuan) vs KTP vs isian, dengan diff per karakter (huruf hilang, spasi, apostrof) dan tanggal di NIK (+40 untuk perempuan).
 
 ## Struktur
 
@@ -68,6 +75,8 @@ src/
   rules/        rules.json + validator
   photo/        background, metrics, pipeline (murni), checks, detect, session, worker, client
   docs/         plan (batas resolusi), fit (kompresi), pdf, render, load (pdf.js, HEIC), worker
+  ocr/          engine (tesseract), ktpParser, ijazahParser, classify
+  biodata/      fields (formatter + validator), dates, diff, crossCheck
   core/         tipe hasil pemeriksaan (Lolos / Perbaiki / Perhatikan / Cek sendiri)
   ui/           langkah-langkah halaman dan ringkasan status
   util/         helper canvas (thread utama dan Web Worker)
