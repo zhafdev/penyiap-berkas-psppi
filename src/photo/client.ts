@@ -56,12 +56,13 @@ export class PhotoEngine {
   }
 
   /** Mendekode file (rotasi EXIF diterapkan) lalu memproses. */
-  async process(bitmap: ImageBitmap, tol: number): Promise<PhotoResult> {
+  /** `audit` hanya untuk mode uji: menghitung piksel di luar latar yang berubah. */
+  async process(bitmap: ImageBitmap, tol: number, audit = false): Promise<PhotoResult> {
     const id = ++this.seq;
-    if (this.worker) return this.post({ type: 'load', id, bitmap, tol, modelBase: modelBase() }, [bitmap]);
+    if (this.worker) return this.post({ type: 'load', id, bitmap, tol, modelBase: modelBase(), audit }, [bitmap]);
     this.local = new PhotoSession(rules.photo, modelBase());
     await this.local.load(bitmap);
-    return this.local.run(tol);
+    return this.local.run(tol, audit);
   }
 
   async rerun(tol: number): Promise<PhotoResult> {

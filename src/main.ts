@@ -15,10 +15,23 @@ const src = rules.sources.find((s) => s.id === 'panduan-verifikator');
 $('rulesInfo').innerHTML = esc(`Aturan versi ${rules.version}${src ? `, mengacu pada "${src.title}" (${src.publisher}, ${src.date})` : ''}.`);
 
 const app = $('app');
-mountDocStep(app);
-mountPhotoStep(app);
-mountBiodataStep(app);
-mountSimasterStep(app);
-mountSummary();
-// Dipasang terakhir: memulihkan isian setelah semua langkah siap.
-mountPersist(app);
+
+// Mode uji: halaman terpisah di #mode-uji, tidak ditautkan dari navigasi utama.
+if (location.hash === '#mode-uji') {
+  $('summary').hidden = true;
+  document.querySelector<HTMLElement>('.hero h1')!.textContent = 'Mode uji Penyiap Berkas PSPPI';
+  import('./test-mode').then((m) => m.mountTestMode(app));
+} else {
+  mountDocStep(app);
+  mountPhotoStep(app);
+  mountBiodataStep(app);
+  mountSimasterStep(app);
+  mountSummary();
+  // Dipasang terakhir: memulihkan isian setelah semua langkah siap.
+  mountPersist(app);
+}
+// Pindah antara aplikasi dan mode uji memuat ulang halaman supaya tidak ada data yang tercampur.
+window.addEventListener('hashchange', (e) => {
+  const was = new URL(e.oldURL).hash === '#mode-uji', now = location.hash === '#mode-uji';
+  if (was !== now) location.reload();
+});

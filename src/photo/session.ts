@@ -3,7 +3,7 @@ import type { PhotoRules } from '../rules';
 import { blobToImg, canvasCropScale, canvasToBlob, imgToCanvas, readImg, toWorkingCanvas, type AnyCanvas } from '../util/canvas';
 import { noFaceChecks, photoChecks } from './checks';
 import { backendName, detectFaces } from './detect';
-import { exportJpeg, prepare, type Geometry, type Measures } from './pipeline';
+import { exportJpeg, pixelAudit, prepare, type Geometry, type Measures } from './pipeline';
 import type { Face, Img } from './types';
 
 export interface PhotoResult {
@@ -18,6 +18,8 @@ export interface PhotoResult {
   srcH: number;
   timings: { detectMs: number; prepareMs: number; exportMs: number; totalMs: number };
   backend: string;
+  /** Hanya di mode uji: piksel di luar latar yang berubah (lihat pixelAudit). */
+  audit?: { changed: number; total: number };
 }
 
 const now = () => performance.now();
@@ -45,7 +47,7 @@ export class PhotoSession {
     this.detectMs = now() - t0;
   }
 
-  async run(tol: number): Promise<PhotoResult> {
+  async run(tol: number, audit = false): Promise<PhotoResult> {
     if (!this.canvas || !this.img) throw new Error('Belum ada foto');
     const t0 = now();
     // `prepare` mengubah gambar hasil, bukan sumber, tetapi salinan menjaga sumber tetap utuh antar-proses ulang.
@@ -59,6 +61,8 @@ export class PhotoSession {
     }
     const e = await exportJpeg(p, this.R, (img, q) => canvasToBlob(imgToCanvas(img), this.R.format, q), blobToImg);
     const t2 = now();
+    // Audit di luar pengukuran waktu (hanya mode uji).
+    const auditRes = audit ? pixelAudit(p.out, p.mask, canvasCropScale(this.canvas)(p.geo.crop, p.geo.outW, p.geo.outH)) : undefined;
     return {
       ...base,
       items: photoChecks(p.m, e, this.R),
@@ -67,6 +71,7 @@ export class PhotoSession {
       measures: p.m,
       exported: { bytes: e.bytes, quality: e.quality, whiteAfter: e.whiteAfter },
       timings: { detectMs: this.detectMs, prepareMs: t1 - t0, exportMs: t2 - t1, totalMs: this.detectMs + (t2 - t0) },
+      audit: auditRes,
     };
   }
 }

@@ -225,3 +225,23 @@ export async function exportJpeg(
   const st = bgStats(back, erode(p.mask, p.geo.outW, p.geo.outH, R.background.verifyErodePx));
   return { bytes: blob.size, quality: q, whiteAfter: st.whiteFrac, blob };
 }
+
+/**
+ * Audit "tidak menyunting selain latar": membandingkan gambar hasil (sebelum JPEG) dengan potongan
+ * yang sama tanpa pemutihan, di luar mask latar. Pita `bandPx` di tepi mask diabaikan karena memang
+ * dihaluskan. `changed` = 0 berarti wajah dan pakaian tidak berubah satu piksel pun.
+ */
+export function pixelAudit(out: Img, mask: Uint8Array, ref: Img, bandPx = 2): { changed: number; total: number } {
+  const W = out.width, H = out.height;
+  const fg = new Uint8Array(mask.length);
+  for (let p = 0; p < mask.length; p++) fg[p] = mask[p] ? 0 : 1;
+  const inner = erode(fg, W, H, bandPx);
+  let changed = 0, total = 0;
+  for (let p = 0; p < inner.length; p++) {
+    if (!inner[p]) continue;
+    total++;
+    const i = p * 4;
+    if (out.data[i] !== ref.data[i] || out.data[i + 1] !== ref.data[i + 1] || out.data[i + 2] !== ref.data[i + 2]) changed++;
+  }
+  return { changed, total };
+}

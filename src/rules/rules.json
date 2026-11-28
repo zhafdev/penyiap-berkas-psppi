@@ -20,6 +20,12 @@
       "title": "Ambang hasil uji prototipe v1 (Kelompok 7)",
       "publisher": "Kelompok 7 Perancangan Terpadu",
       "date": "2026-11-27"
+    },
+    {
+      "id": "laporan-dr",
+      "title": "Design Requirement laporan Perancangan Terpadu (Bab IV)",
+      "publisher": "Kelompok 7",
+      "date": "2026"
     }
   ],
   "todoConfirm": [
@@ -556,5 +562,14 @@
         "hint": "Hanya untuk perbaikan setelah berkas dikembalikan verifikator."
       }
     ]
+  },
+  "acceptance": {
+    "source": "laporan-dr",
+    "recallMin": 0.85,
+    "frrMax": 0.1,
+    "p95MaxMs": 10000,
+    "autoFixPassMin": 0.9,
+    "prepMaxMinutes": 5,
+    "note": "Kriteria penerimaan Design Requirement laporan (DR-01, DR-02, DR-04, DR-05, DR-07)."
   }
 }

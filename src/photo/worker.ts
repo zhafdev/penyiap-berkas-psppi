@@ -4,7 +4,7 @@ import { warmup } from './detect';
 import { PhotoSession } from './session';
 
 export type PhotoMsg =
-  | { type: 'load'; id: number; bitmap: ImageBitmap; tol: number; modelBase: string }
+  | { type: 'load'; id: number; bitmap: ImageBitmap; tol: number; modelBase: string; audit?: boolean }
   | { type: 'rerun'; id: number; tol: number }
   | { type: 'warmup'; id: number; modelBase: string };
 
@@ -23,7 +23,7 @@ self.onmessage = async (ev: MessageEvent<PhotoMsg>) => {
       await session.load(msg.bitmap);
     }
     if (!session) throw new Error('Belum ada foto');
-    const result = await session.run(msg.tol);
+    const result = await session.run(msg.tol, msg.type === 'load' && !!msg.audit);
     self.postMessage({ id: msg.id, ok: true, result });
   } catch (e) {
     self.postMessage({ id: msg.id, ok: false, error: e instanceof Error ? e.message : String(e) });

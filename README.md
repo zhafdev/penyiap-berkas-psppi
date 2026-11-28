@@ -2,7 +2,7 @@
 
 Aplikasi web statis yang menyiapkan foto, biodata, dan berkas pendaftaran pelantikan calon insinyur sebelum diunggah ke SIMASTER. Semua pemrosesan terjadi di perangkat pengguna; tidak ada server, database, analytics, atau CDN saat runtime.
 
-> Status: **tahap 5 dari 7**: pipeline foto, konversi dokumen, OCR dan biodata, langkah SIMASTER, ringkasan status, serta penyimpanan opsional di perangkat. README lengkap (deploy, mode uji) menyusul di tahap 7.
+> Status: **tahap 6 dari 7**: aplikasi lengkap (foto, dokumen, OCR dan biodata, langkah SIMASTER, ringkasan) dan mode uji untuk Bab V. Tes DR-08 dan panduan deploy menyusul di tahap 7.
 
 ## Menjalankan lokal
 
@@ -76,6 +76,24 @@ Ambang di `photo.attire` dan `photo.faceChecks` baru diuji pada potret sintetis.
 - Langkah 3 (SIMASTER) diambil dari `simaster` di rules.json; langkah pencatatan di Google Sheet hanya muncul untuk perbaikan setelah verifikasi.
 - Secara bawaan tidak ada yang disimpan. Jika pengguna mencentang "Ingat isian di perangkat ini", isian biodata, jenis pakaian, dan centang disimpan di localStorage (`penyiap-berkas-psppi`); berkas, foto, dan hasil OCR tidak pernah disimpan. "Hapus semua data" menghapus penyimpanan dan memuat ulang halaman.
 
+## Mode uji (Bab V laporan)
+
+Buka `#mode-uji` di belakang alamat aplikasi (misalnya `http://localhost:5173/#mode-uji`). Halaman ini tidak ditautkan dari navigasi utama, dan semua proses tetap di perangkat. Unduh hasil sebagai CSV sebelum menutup halaman. Target diambil dari `acceptance` di rules.json. Setiap bagian punya tombol "Unduh contoh CSV".
+
+1. **Uji foto** (DR-01, DR-02, DR-04, DR-07). Pilih banyak foto dan CSV `file,profil,latar_ok,proporsi_ok,bahu_ok,dasi_ok,gigi_ok` (kolom `jas_ok`, `kemeja_ok`, `pose_ok`, `warna_ok` juga dikenali). Tanpa CSV, label dibaca dari nama file: `ok_…` atau `salah-latar+bahu_…`, dengan awalan opsional `pria-`/`wanita-`/`jilbab-`. Hasilnya:
+   - confusion matrix, recall, FRR, presisi, dan akurasi per aturan;
+   - FRR keseluruhan pada foto yang benar;
+   - waktu per foto (rata-rata, p95, maks);
+   - persentase foto yang lolos tanpa Perbaiki;
+   - audit piksel: berapa piksel di luar latar yang berubah (target 0; pita tepi 2 px diabaikan karena memang dihaluskan).
+
+   Positif = tidak sesuai. Butir "Cek sendiri" atau wajah tidak terdeteksi dihitung sebagai tidak terdeteksi. Aturan wajib terdeteksi jika Perbaiki; aturan indikasi (dasi, gigi, jas, kemeja, pose) jika Perhatikan.
+2. **Uji isian biodata** (DR-01 nama/TTL dan LinkedIn, DR-03). CSV `id,nama_isian,nama_ijazah,tempat_isian,tempat_ijazah,tanggal_isian,tanggal_ijazah,nik,linkedin,nama_ok,ttl_ok,linkedin_ok,nik_ok`, dinilai dengan validator dan cek silang yang sama dengan aplikasi.
+3. **Uji OCR**. Dokumen dan CSV kunci jawaban `file,jenis,nama,tempat,tanggal,nik`. Hasilnya akurasi tepat-sama per isian (setelah dirapikan ke format SIMASTER) dan character error rate.
+4. **Studi waktu dan evaluasi heuristik** (DR-05). Tombol Mulai/Selesai per penguji, serta pencatatan masalah heuristik (heuristik Nielsen, skor 0–4).
+
+Untuk DR-04, jalankan uji foto langsung di HP kelas menengah, bukan di laptop.
+
 ## Struktur
 
 ```
@@ -85,6 +103,7 @@ src/
   docs/         plan (batas resolusi), fit (kompresi), pdf, render, load (pdf.js, HEIC), worker
   ocr/          engine (tesseract), ktpParser, ijazahParser, classify
   biodata/      fields (formatter + validator), dates, diff, crossCheck
+  test-mode/    mode uji: csv, labels, metrics, evaluate, timeStudy
   core/         tipe hasil pemeriksaan (Lolos / Perbaiki / Perhatikan / Cek sendiri)
   ui/           langkah-langkah halaman dan ringkasan status
   util/         helper canvas (thread utama dan Web Worker)
