@@ -12,7 +12,12 @@ export function isBgPx(d: Uint8ClampedArray, i: number, tol: number): boolean {
  * tidak dari tepi bawah supaya kemeja putih tidak ikut terhapus.
  * Area `protect` (wajah) tidak pernah dianggap latar.
  */
-export function floodBg(img: Img, tol: number, protect: ProtectBox | null, seedSidesTo: number): Uint8Array {
+export type Protect = ProtectBox | ((x: number, y: number) => boolean);
+
+export function floodBg(img: Img, tol: number, protectArea: Protect | null, seedSidesTo: number): Uint8Array {
+  const b = protectArea && typeof protectArea !== 'function' ? protectArea : null;
+  const protect = typeof protectArea === 'function' ? protectArea
+    : b ? (x: number, y: number) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 : null;
   const { width: W, height: H, data: d } = img;
   const mask = new Uint8Array(W * H);
   const stack = new Int32Array(W * H);
@@ -20,7 +25,7 @@ export function floodBg(img: Img, tol: number, protect: ProtectBox | null, seedS
   const push = (x: number, y: number) => {
     const p = y * W + x;
     if (mask[p]) return;
-    if (protect && x >= protect.x0 && x <= protect.x1 && y >= protect.y0 && y <= protect.y1) return;
+    if (protect && protect(x, y)) return;
     if (!isBgPx(d, p * 4, tol)) return;
     mask[p] = 1;
     stack[sp++] = p;

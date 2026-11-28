@@ -127,6 +127,17 @@ describe('pipeline foto (fixture sintetis)', () => {
     expect(p.out.data[i]).toBe(246);
   });
 
+  it('latar di samping rahang (di dalam kotak wajah) ikut diputihkan', async () => {
+    // Regresi: pelindung wajah berbentuk kotak membuat kantong latar di samping dagu tetap abu-abu.
+    for (const noLandmarks of [false, true]) {
+      const { p } = await runCase({ bg: [236, 236, 236], noLandmarks });
+      const sx = p.geo.outW / p.geo.crop.w;
+      const x = Math.round((375 - p.geo.crop.x) * sx), y = Math.round((615 - p.geo.crop.y) * sx);
+      const i = (y * p.geo.outW + x) * 4;
+      expect([p.out.data[i], p.out.data[i + 1], p.out.data[i + 2]], noLandmarks ? 'tanpa landmark' : 'dengan landmark').toEqual([255, 255, 255]);
+    }
+  });
+
   it('piksel di luar latar tidak berubah selain penghalusan tepi 1 px', async () => {
     const { p, original } = await runCase({});
     const ref = jsCropScale(original)(p.geo.crop, p.geo.outW, p.geo.outH);
@@ -139,7 +150,7 @@ describe('pipeline foto (fixture sintetis)', () => {
         changed++;
         const x = q % p.geo.outW, y = (q / p.geo.outW) | 0;
         // bagian dalam wajah (sudut kotak detektor berisi tepi kulit–latar yang memang dihaluskan)
-        if (x > f.x + 0.15 * f.w && x < f.x + 0.85 * f.w && y > f.y && y < f.y + 0.85 * f.h) changedInFace++;
+        if (x > f.x + 0.2 * f.w && x < f.x + 0.8 * f.w && y > f.y && y < f.y + 0.75 * f.h) changedInFace++;
       }
     }
     expect(changed).toBeLessThanOrEqual(p.m.featheredPx);
