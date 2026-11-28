@@ -38,6 +38,14 @@
     {
       "key": "dateFormats",
       "note": "Format tanggal yang diminta isian SIMASTER. Aplikasi menyediakan DD-MM-YYYY dan '1 Maret 1985'."
+    },
+    {
+      "key": "links.panduan",
+      "note": "Alamat lengkap artikel panduan verifikator di sobat.ft.ugm.ac.id. Sementara menunjuk ke halaman utama situs."
+    },
+    {
+      "key": "simaster.steps",
+      "note": "Urutan dan nama menu SIMASTER (DMS, Biodata, Data Pendukung, mode memilih foto) sesuai panduan dan arahan admin; perlu dicek ulang tiap periode."
     }
   ],
   "photo": {
@@ -507,5 +515,46 @@
     "status": "KALIBRASI",
     "note": "Isian dengan keyakinan OCR di bawah lowConf ditandai cek ulang dan menampilkan potongan gambar asal.",
     "source": "prototipe-v1"
+  },
+  "simaster": {
+    "source": "panduan-verifikator",
+    "warning": "Kesalahan yang sering terjadi: berkas sudah diunggah ke DMS, tetapi belum dipanggil di biodata atau belum disimpan, sehingga verifikator tetap melihat berkas lama.",
+    "steps": [
+      {
+        "id": "hapus-lama",
+        "text": "Jika mengganti berkas: hapus berkas lama di DMS supaya tidak tertukar",
+        "hint": "Centang juga jika ini unggahan pertama."
+      },
+      {
+        "id": "unggah-dms",
+        "text": "Unggah berkas baru ke DMS: foto, ijazah S1, KTP/KITAS, SKL, dan dokumen perubahan nama (jika ada)",
+        "hint": "Pakai file hasil unduhan dari Langkah 1 dan 1b."
+      },
+      {
+        "id": "panggil",
+        "text": "Buka menu Biodata/unggah dokumen, lalu panggil (pilih) berkas baru di bagian Data Pendukung",
+        "hint": "Jika langkah memanggil terlewat, verifikator tetap melihat berkas lama."
+      },
+      {
+        "id": "foto",
+        "text": "Untuk foto, pilih foto baru di mode memilih foto",
+        "hint": "Kesalahan umum: foto sudah diganti di DMS tetapi tidak diperbarui di biodata."
+      },
+      {
+        "id": "biodata",
+        "text": "Isi biodata dengan menyalin isian dari Langkah 2, berurutan"
+      },
+      {
+        "id": "simpan",
+        "text": "Klik \"Simpan dan lanjut\" sampai selesai"
+      }
+    ],
+    "revisionSteps": [
+      {
+        "id": "sheet",
+        "text": "Catat perbaikan di Google Sheet pemantauan beserta tanggal perbaikannya",
+        "hint": "Hanya untuk perbaikan setelah berkas dikembalikan verifikator."
+      }
+    ]
   }
 }

@@ -125,3 +125,15 @@ del { background: var(--badbg); color: var(--bad); text-decoration: line-through
 ins { background: var(--warnbg); color: var(--warn); text-decoration: underline; }
 @media (min-width: 760px) { .frow { grid-template-columns: 220px minmax(0, 1fr); column-gap: 16px; } .frow > :not(.flabel) { grid-column: 2; } .frow > .flabel { grid-row: 1 / span 5; } }
 mark { background: var(--badbg); color: var(--bad); padding: 0 2px; border-radius: 3px; }
+.checks label small { display: block; margin-top: 2px; }
+.sumbtn { display: flex; gap: 8px; flex-wrap: wrap; }
+.sumlist { flex-basis: 100%; max-height: 45vh; overflow: auto; border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 10px; }
+.sumlist ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.sumnote { flex-basis: 100%; margin: 0; }
+.iss .linkish { font-weight: 700; }
+button.linkish { border: 0; background: none; padding: 0; min-height: 44px; text-decoration: underline; color: var(--ink); text-align: left; }
+.tag-bad { background: var(--bad); color: var(--bg); }
+.tag-miss { background: var(--mute); color: var(--bg); }
+.tag-cek { background: var(--info); color: var(--bg); }
+[data-missing]:not([type=file]):not([type=radio]) { border-color: var(--warn) !important; }
+a { color: var(--focus); text-underline-offset: 2px; }

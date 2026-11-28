@@ -186,7 +186,8 @@ export function mountBiodataStep(root: HTMLElement) {
   function report() {
     const items = ROWS.flatMap((r) => evalField(r.key).items).filter((i) => i.status !== 'cek');
     const missing = ROWS.filter((r) => required(r.key) && !evalField(r.key).value).map((r) => r.label);
-    store.set('biodata', { anchor: 'langkah-2', items: [...items, ...silangItems], missing, manual });
+    store.set('biodata', { title: 'Biodata', anchor: 'langkah-2', items: [...items, ...silangItems], missing, manual });
+    for (const r of ROWS) inp(r.key).toggleAttribute('data-missing', required(r.key) && !evalField(r.key).value);
     out.setOwner(evalField('nama').value);
   }
 

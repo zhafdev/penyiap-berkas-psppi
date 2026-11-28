@@ -76,12 +76,17 @@ export function mountPhotoStep(root: HTMLElement) {
   let busy = false;
   const manual = MANUAL.map((label, i) => ({ key: `foto-${i}`, label, done: false }));
 
-  const report = () => store.set(ID, {
-    anchor: ANCHOR,
-    items,
-    missing: [...(last?.blob ? [] : ['Foto']), ...(profile ? [] : ['Jenis pakaian'])],
-    manual,
-  });
+  const report = () => {
+    store.set(ID, {
+      title: 'Foto formal',
+      anchor: ANCHOR,
+      items,
+      missing: [...(last?.blob ? [] : ['Foto']), ...(profile ? [] : ['Jenis pakaian'])],
+      manual,
+    });
+    document.getElementById('fotoIn')?.toggleAttribute('data-missing', !last?.blob);
+    document.querySelector('#profil input')?.toggleAttribute('data-missing', !profile);
+  };
   report();
 
   $('fotoChecks').addEventListener('change', (e) => {

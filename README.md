@@ -2,7 +2,7 @@
 
 Aplikasi web statis yang menyiapkan foto, biodata, dan berkas pendaftaran pelantikan calon insinyur sebelum diunggah ke SIMASTER. Semua pemrosesan terjadi di perangkat pengguna; tidak ada server, database, analytics, atau CDN saat runtime.
 
-> Status: **tahap 4 dari 7**: pipeline foto, konversi dokumen, dan OCR di peramban yang mengisi biodata otomatis dari ijazah dan KTP, dengan cek silang dan diff per karakter. README lengkap (deploy, mode uji) menyusul di tahap 7.
+> Status: **tahap 5 dari 7**: pipeline foto, konversi dokumen, OCR dan biodata, langkah SIMASTER, ringkasan status, serta penyimpanan opsional di perangkat. README lengkap (deploy, mode uji) menyusul di tahap 7.
 
 ## Menjalankan lokal
 
@@ -43,6 +43,8 @@ Semua ambang ada di [`src/rules/rules.json`](src/rules/rules.json): ukuran file,
 | `documents.*.formats`, `documents.*.maxBytes` | Format dan batas ukuran SIMASTER untuk ijazah, KTP, SKL, dokumen perubahan nama | PDF, 2 MB per berkas |
 | `photo.face.definition` | Definisi tepat "proporsi wajah 25–30%" | Puncak kepala sampai dagu ÷ tinggi foto; titik tengah foto di antara bibir dan dagu |
 | `dateFormats` | Format tanggal di isian SIMASTER | DD-MM-YYYY dan "1 Maret 1985" |
+| `links.panduan` | Alamat lengkap artikel panduan verifikator | Halaman utama sobat.ft.ugm.ac.id |
+| `simaster.steps` | Urutan dan nama menu SIMASTER | Dari panduan verifikator dan arahan admin |
 
 ## Perlu dikalibrasi dengan foto relawan (`KALIBRASI`)
 
@@ -67,6 +69,12 @@ Ambang di `photo.attire` dan `photo.faceChecks` baru diuji pada potret sintetis.
 - Minimisasi data: dari KTP hanya diambil NIK, nama, tempat/tanggal lahir, alamat, dan kewarganegaraan. Baris agama, status perkawinan, pekerjaan, golongan darah, dan jenis kelamin dilewati. Teks OCR mentah tidak pernah ditampilkan atau disimpan.
 - Isian berkeyakinan di bawah `ocr.lowConf` ditandai "cek ulang" dan menampilkan potongan gambar asal. Semua isian tetap bisa diedit; isian yang diketik pengguna tidak ditimpa hasil OCR.
 - Cek silang ijazah S1 (acuan) vs KTP vs isian, dengan diff per karakter (huruf hilang, spasi, apostrof) dan tanggal di NIK (+40 untuk perempuan).
+
+## Ringkasan, langkah SIMASTER, dan data di perangkat
+
+- Ringkasan lengket di bawah menghitung butir Perbaiki, Belum diisi, dan Cek sendiri. "Siap unggah sesuai panduan" hanya muncul jika tidak ada Perbaiki, semua wajib terisi, dan semua centang manual dicentang. Butir Perhatikan tidak memblokir. "Lihat butir yang belum beres" menggulir dan memfokuskan butir pertama; "Rincian" menampilkan daftar per bagian.
+- Langkah 3 (SIMASTER) diambil dari `simaster` di rules.json; langkah pencatatan di Google Sheet hanya muncul untuk perbaikan setelah verifikasi.
+- Secara bawaan tidak ada yang disimpan. Jika pengguna mencentang "Ingat isian di perangkat ini", isian biodata, jenis pakaian, dan centang disimpan di localStorage (`penyiap-berkas-psppi`); berkas, foto, dan hasil OCR tidak pernah disimpan. "Hapus semua data" menghapus penyimpanan dan memuat ulang halaman.
 
 ## Struktur
 

@@ -84,11 +84,15 @@ export function mountDocStep(root: HTMLElement) {
     const s = states.get(kind)!, it = D.items[kind];
     const used = it.required || s.pages.length > 0;
     store.set(`doc-${kind}`, {
+      title: it.label,
       anchor: `doc-${kind}`,
       items: s.outcome && !s.busy ? [...docChecks(kind, s.outcome, D), ...s.ocrItems] : [],
       missing: it.required && !s.blob ? [it.label] : [],
       manual: used ? manual.get(kind)! : [],
     });
+    grid.querySelector(`input[data-in="${kind}"]`)?.toggleAttribute('data-missing', it.required && !s.blob);
+    // Centang dokumen opsional yang tidak dipakai tidak dihitung, jadi juga dilewati saat menggulir.
+    grid.querySelector(`[data-checks="${kind}"]`)?.toggleAttribute('data-off', !used);
   };
   DOC_KINDS.forEach(report);
 
