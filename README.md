@@ -10,9 +10,13 @@ Prototipe Perancangan Terpadu Kelompok 7.
 
 1. **Langkah 1 · Unggah berkas.** Ijazah S1, KTP/KITAS, SKL, dan dokumen perubahan nama (opsional). Berkas boleh berupa PDF, JPG, PNG, WEBP, HEIC, atau beberapa foto sekaligus. Alat mengubahnya menjadi PDF ≤ 2 MB tanpa membuat tulisan sulit dibaca. Halaman bisa diputar, dipotong, diurutkan, dan dihapus. OCR memeriksa apakah jenis dokumennya benar.
 2. **Langkah 1b · Foto formal.** Latar hampir putih diubah menjadi #FFFFFF, foto dipotong 3:4 dengan proporsi wajah 25–30%, lalu disimpan sebagai JPG ≤ 2 MB. Warna pakaian, gigi, pose, kacamata gelap, masker, dan indikasi foto repro juga diperiksa. Wajah dan pakaian tidak diubah.
-3. **Langkah 2 · Biodata.** Isian terisi otomatis dari OCR ijazah dan KTP, lalu dirapikan dan divalidasi. Ijazah, KTP, dan isian dicek silang dengan diff per karakter. Setiap isian punya tombol salin.
+3. **Langkah 2 · Biodata.** Isian terisi otomatis dari OCR ijazah dan KTP, lalu dirapikan dan divalidasi. Nama dibaca dari baris "Nama" di KTP, lalu dicari di ijazah S1: rangkaian kata ijazah yang paling mirip (toleran salah baca OCR dan beda spasi) menjadi acuan, beserta formatnya di ijazah (huruf besar/kecil, apostrof, tanda hubung, gelar). Jika nama KTP tidak ditemukan di ijazah, isian memakai nama KTP dan ditandai Perhatikan. Ijazah, KTP, dan isian dicek silang dengan diff per karakter. Setiap isian punya tombol salin.
 4. **Langkah 3 · SIMASTER.** Daftar centang langkah unggah.
 5. **Ringkasan.** "Siap unggah sesuai panduan" hanya muncul jika tidak ada butir Perbaiki, semua isian wajib terisi, dan semua centang manual dicentang.
+
+## Tampilan
+
+Tampilan mengikuti situs resmi PSPPI FT UGM (psppi.ft.ugm.ac.id/latar-belakang/): Open Sans 16 px untuk isi, Lora tebal untuk judul dengan garis kuning pendek, header biru #083D62 dengan bilah atas #1A2D42, aksen kuning #FDCB2C, dan footer dua lapis. Font disimpan lokal, tanpa CDN. Font khusus UGM (Gama Serif) tidak disertakan; nama institusi di header memakai Lora huruf kapital. Bilah atas menyatakan bahwa halaman ini prototipe, bukan layanan resmi PSPPI.
 
 ## Menjalankan lokal
 
@@ -184,3 +188,4 @@ reference/prototype-v1/   prototipe awal, hanya acuan
 | JSZip | MIT atau GPL-3.0 |
 | libheif-js | LGPL-3.0 (dimuat sebagai modul terpisah di worker sendiri) |
 | Data bahasa @tesseract.js-data/ind dan eng | MIT |
+| @fontsource/open-sans, @fontsource/lora (font Open Sans dan Lora, disimpan lokal) | SIL OFL 1.1 |

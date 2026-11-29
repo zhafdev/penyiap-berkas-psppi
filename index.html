@@ -6,28 +6,48 @@
 <!-- Lapisan pengaman DR-08: halaman hanya boleh menghubungi asalnya sendiri. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Penyiap Berkas Pelantikan PSPPI</title>
+<meta name="theme-color" content="#083d62">
+<title>Penyiap Berkas Pelantikan – Program Profesi Insinyur</title>
 <link rel="icon" href="data:,">
 </head>
 <body>
 <a class="skip" href="#langkah-1b">Lewati ke langkah 1</a>
-<header class="band hero">
-  <div class="wrap">
-    <h1>Siapkan berkas pelantikan sebelum diunggah ke SIMASTER</h1>
-    <p>Alat ini merapikan foto, isian biodata, dan berkas pendukung sesuai panduan verifikator FT UGM. Hasilnya bisa langsung diunggah atau disalin.</p>
-    <p class="priv">Semua berkas diproses di perangkatmu dan tidak dikirim ke mana pun.</p>
+<header class="site-header">
+  <div class="topbar">
+    <div class="wrap topbar-in">
+      <span>Prototipe Perancangan Terpadu Kelompok 7 · bukan layanan resmi PSPPI FT UGM</span>
+      <a href="https://psppi.ft.ugm.ac.id/" rel="noopener noreferrer">Situs resmi PSPPI</a>
+    </div>
+  </div>
+  <div class="mast">
+    <div class="wrap mast-in">
+      <span class="brand-logo" id="brandLogo" hidden></span>
+      <p class="brand"><span>Penyiap Berkas Pelantikan</span><span>Program Studi Program Profesi Insinyur</span><span>Fakultas Teknik Universitas Gadjah Mada</span></p>
+    </div>
   </div>
 </header>
 
 <main class="band">
-  <div class="wrap" id="app"></div>
+  <div class="wrap">
+    <p class="crumb" aria-label="Lokasi">Pelantikan <span aria-hidden="true">›</span> <b>Penyiap Berkas</b></p>
+    <section class="intro">
+      <h1 class="section-title" id="pageTitle">Siapkan Berkas Pelantikan</h1>
+      <p>Alat ini merapikan foto, isian biodata, dan berkas pendukung sesuai panduan verifikator FT UGM sebelum diunggah ke SIMASTER. Hasilnya bisa langsung diunggah atau disalin.</p>
+      <p class="priv">Semua berkas diproses di perangkatmu dan tidak dikirim ke mana pun.</p>
+    </section>
+    <div id="app"></div>
+  </div>
 </main>
 
-<footer class="band foot">
-  <div class="wrap">
-    <p>Alat ini membantu persiapan. Keputusan akhir tetap ada pada verifikator Fakultas dan DPP UGM. <span id="rulesInfo"></span></p>
-    <p>Prototipe Perancangan Terpadu Kelompok 7.</p>
+<footer class="site-footer">
+  <div class="footer-body">
+    <div class="wrap">
+      <p class="footer-title">Penyiap Berkas Pelantikan</p>
+      <p>Alat ini membantu persiapan. Keputusan akhir tetap ada pada verifikator Fakultas dan DPP UGM.</p>
+      <p id="rulesInfo"></p>
+    </div>
   </div>
+  <div class="footer-copyright"><div class="wrap">© 2026 Prototipe Perancangan Terpadu Kelompok 7</div></div>
 </footer>
 
 <div class="summary" id="summary" role="region" aria-label="Ringkasan status"></div>

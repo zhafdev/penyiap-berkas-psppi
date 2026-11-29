@@ -1,11 +1,12 @@
 import { crossCheck, type Sources } from '../biodata/crossCheck';
 import { fmtLong, fmtShort, fromIso, toIso, type YMD } from '../biodata/dates';
-import { charDiff } from '../biodata/diff';
+import { charDiff, describeDiff } from '../biodata/diff';
 import { checkAddress, checkNik, cleanLinkedIn, cleanName, cleanPlace, JUDUL_TA, passportFields, type FieldEval } from '../biodata/fields';
-import type { CheckItem } from '../core/result';
+import { item, type CheckItem } from '../core/result';
 import { parseIjazah, type IjazahData } from '../ocr/ijazahParser';
 import { parseKtp, type KtpData } from '../ocr/ktpParser';
-import type { BBox, Extracted } from '../ocr/types';
+import { findNameInIjazah, type NameMatch } from '../ocr/nameMatch';
+import type { BBox, Extracted, OcrLine } from '../ocr/types';
 import { rules } from '../rules';
 import type { AnyCanvas } from '../util/canvas';
 import { bus } from './bus';
@@ -50,6 +51,9 @@ export function mountBiodataStep(root: HTMLElement) {
   f.wn.raw = 'WNI'; f.wn.src = 'otomatis';
 
   let ij: IjazahData | null = null, kt: KtpData | null = null;
+  let ijLines: OcrLine[] | null = null;
+  /** Nama KTP yang dicari di ijazah; null jika KTP belum terbaca. */
+  let nm: NameMatch | null = null;
   const images: Partial<Record<'ijazah' | 'ktp', AnyCanvas>> = {};
   const ignore = { ijazah: false, ktp: false };
   let hasNameDoc = false;
@@ -79,6 +83,7 @@ export function mountBiodataStep(root: HTMLElement) {
     return `<div class="frow" id="row-${r.key}">
       <label class="flabel" for="${id}">${r.no}. ${esc(r.label)}<small>${esc(r.hint)}</small></label>
       <div class="fin">${input}<span class="src" data-src="${r.key}"></span></div>
+      ${r.key === 'nama' ? '<div class="nameinfo" data-nameinfo hidden></div>' : ''}
       <div class="ocrcrop" data-crop="${r.key}" hidden><span class="muted">Potongan asal, bandingkan huruf demi huruf:</span><canvas></canvas></div>
       <div class="cands" data-cands="${r.key}" hidden></div>
       <div class="ready" data-ready="${r.key}"></div>
@@ -95,7 +100,15 @@ export function mountBiodataStep(root: HTMLElement) {
   function evalField(k: Key): FieldEval & { extra?: string } {
     const raw = f[k].raw;
     switch (k) {
-      case 'nama': return cleanName(raw);
+      case 'nama': {
+        const e = cleanName(raw);
+        if (nm && !nm.found && ij && !ignore.ijazah && f.nama.src === 'ktp') {
+          e.items.push(item('nama-ijazah', 'perhatikan', 'Nama dari KTP tidak ditemukan di ijazah',
+            'Bisa karena nama di ijazah berbeda dengan KTP, atau foto ijazah kurang jelas terbaca.',
+            'Cocokkan isian huruf demi huruf dengan nama di ijazah S1. SIMASTER mengikuti ijazah S1.'));
+        }
+        return e;
+      }
       case 'tempat': return cleanPlace(raw);
       case 'tanggal': { const d = birth(); return d ? { value: fmtShort(d), items: [], extra: fmtLong(d) } : { value: '', items: [] }; }
       case 'nik': return checkNik(raw, birth());
@@ -119,7 +132,8 @@ export function mountBiodataStep(root: HTMLElement) {
     // potongan gambar asal untuk isian berkeyakinan rendah
     const crop = el(`[data-crop="${k}"]`);
     const img = fd.from ? images[fd.from] : undefined;
-    crop.hidden = !(low && fd.bbox && img);
+    const nameDiff = k === 'nama' && fd.src === 'ijazah' && !!nm?.found && !nm.same;
+    crop.hidden = !((low || nameDiff) && fd.bbox && img);
     if (!crop.hidden && fd.bbox && img) {
       const b = fd.bbox, pad = 8;
       const w = Math.min(img.width, b.x1 - b.x0 + pad * 2), h = Math.min(img.height, b.y1 - b.y0 + pad * 2);
@@ -128,6 +142,7 @@ export function mountBiodataStep(root: HTMLElement) {
       cv.width = Math.round(w * k2); cv.height = Math.round(h * k2);
       cv.getContext('2d')!.drawImage(img as CanvasImageSource, Math.max(0, b.x0 - pad), Math.max(0, b.y0 - pad), w, h, 0, 0, cv.width, cv.height);
     }
+    if (k === 'nama') renderNameInfo();
     // kandidat lain dari ijazah
     const cands = el(`[data-cands="${k}"]`);
     const others = fd.candidates.filter((c) => c.value.toLowerCase() !== fd.raw.toLowerCase()).slice(0, 3);
@@ -143,9 +158,30 @@ export function mountBiodataStep(root: HTMLElement) {
     if (k === 'paspor' || k === 'pasporBerlaku') inp(k).disabled = !wna();
   }
 
+  function renderNameInfo() {
+    const box = el('[data-nameinfo]');
+    box.hidden = !nm || ignore.ktp;
+    if (box.hidden || !nm) return;
+    const ktpLine = `<div><span class="muted">Nama di KTP:</span> <b>${esc(nm.ktp)}</b></div>`;
+    if (!nm.found) {
+      box.innerHTML = ktpLine + (ij && !ignore.ijazah
+        ? '<div>Nama ini <b>tidak ditemukan</b> di ijazah. Isian memakai nama KTP; cocokkan huruf demi huruf dengan ijazah S1.</div>'
+        : '<div class="muted">Unggah ijazah S1 di Langkah 1 supaya nama ini dicari dan dicocokkan di ijazah.</div>');
+      return;
+    }
+    const diff = nm.same ? '<div class="ok">Sama dengan KTP, huruf demi huruf.</div>'
+      : `<div><span class="muted">Tulisan di KTP dibanding ijazah:</span> ${esc(describeDiff(nm.found.value, nm.ktp).join('; '))}. Periksa potongan ijazah di bawah: jika ijazah memang tertulis begitu, ikuti ijazah.</div>`;
+    box.innerHTML = `${ktpLine}
+      <div><span class="muted">Ditemukan di ijazah (acuan):</span> <b>${esc(nm.found.value)}</b> <span class="muted">· kemiripan huruf ${Math.round(nm.sim * 100)}%</span></div>
+      <div><span class="muted">Format di ijazah:</span> ${esc(nm.format.join('; '))}.</div>
+      ${diff}`;
+  }
+
   // ---------- cek silang ----------
   function sources(): Sources {
-    const ijS = ij && !ignore.ijazah ? { nama: ij.nama[0]?.value, tempat: ij.tempat[0]?.value, tanggal: ij.tanggal[0]?.value ?? null } : {};
+    // Jika KTP terbaca, nama ijazah = teks ijazah yang cocok dengan nama KTP (bukan tebakan tata letak).
+    const ijNama = nm && !ignore.ktp ? nm.found?.value : ij?.nama[0]?.value;
+    const ijS = ij && !ignore.ijazah ? { nama: ijNama, tempat: ij.tempat[0]?.value, tanggal: ij.tanggal[0]?.value ?? null } : {};
     const ktS = kt && !ignore.ktp ? { nama: kt.nama?.value, tempat: kt.tempat?.value, tanggal: kt.tanggal?.value ?? null, nik: kt.nik?.value } : {};
     return { ijazah: ijS, ktp: ktS };
   }
@@ -206,8 +242,12 @@ export function mountBiodataStep(root: HTMLElement) {
   }
   function applyOcr() {
     const ijOk = ij && !ignore.ijazah, ktOk = kt && !ignore.ktp;
-    // Nama, tempat, tanggal: acuan ijazah S1; KTP sebagai cadangan.
-    if (ijOk && ij!.nama[0]) fill('nama', ij!.nama[0], 'ijazah', ij!.nama); else if (ktOk) fill('nama', kt!.nama, 'ktp');
+    // Nama: dibaca dari KTP (berlabel "Nama"), lalu dicari di ijazah S1; teks ijazah yang cocok menjadi acuan.
+    nm = ktOk && kt!.nama?.value ? findNameInIjazah(kt!.nama.value, ijOk && ijLines ? ijLines : []) : null;
+    if (nm?.found) fill('nama', nm.found, 'ijazah');
+    else if (nm) fill('nama', kt!.nama, 'ktp');
+    else if (ijOk && ij!.nama[0]) fill('nama', ij!.nama[0], 'ijazah', ij!.nama);
+    // Tempat dan tanggal: acuan ijazah S1; KTP sebagai cadangan.
     if (ijOk && ij!.tempat[0]) fill('tempat', ij!.tempat[0], 'ijazah', ij!.tempat); else if (ktOk) fill('tempat', kt!.tempat, 'ktp');
     const t = ijOk && ij!.tanggal[0] ? { e: ij!.tanggal[0], from: 'ijazah' as const } : ktOk && kt!.tanggal ? { e: kt!.tanggal, from: 'ktp' as const } : null;
     if (t) fill('tanggal', { value: toIso(t.e.value), conf: t.e.conf, bbox: t.e.bbox }, t.from);
@@ -222,7 +262,7 @@ export function mountBiodataStep(root: HTMLElement) {
   bus.on('ocr', ({ kind, page, image }) => {
     if (kind !== 'ijazah' && kind !== 'ktp') return;
     if (image) images[kind] = image; else delete images[kind];
-    if (kind === 'ijazah') ij = page ? parseIjazah(page.lines) : null;
+    if (kind === 'ijazah') { ij = page ? parseIjazah(page.lines) : null; ijLines = page ? page.lines : null; }
     else kt = page ? parseKtp(page.lines) : null;
     const read = [ij ? 'ijazah' : '', kt ? 'KTP' : ''].filter(Boolean);
     el('#bioOcr').textContent = read.length ? `Terisi otomatis dari ${read.join(' dan ')}. Periksa isian bertanda "cek ulang".` : 'Unggah ijazah dan KTP di Langkah 1 supaya isian terisi otomatis.';
@@ -265,7 +305,7 @@ export function mountBiodataStep(root: HTMLElement) {
     if (b.dataset.ignore) {
       const s = b.dataset.ignore as 'ijazah' | 'ktp';
       ignore[s] = !ignore[s];
-      renderSilang(); report();
+      applyOcr();
     }
   });
 

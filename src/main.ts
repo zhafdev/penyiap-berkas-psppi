@@ -1,3 +1,8 @@
+// Font situs PSPPI (Open Sans dan Lora, lisensi OFL) disimpan lokal bersama aplikasi.
+import '@fontsource/open-sans/latin-400.css';
+import '@fontsource/open-sans/latin-600.css';
+import '@fontsource/open-sans/latin-700.css';
+import '@fontsource/lora/latin-700.css';
 import './ui/styles.css';
 import { rules, validateRules } from './rules';
 import { $, esc } from './ui/dom';
@@ -19,7 +24,7 @@ const app = $('app');
 // Mode uji: halaman terpisah di #mode-uji, tidak ditautkan dari navigasi utama.
 if (location.hash === '#mode-uji') {
   $('summary').hidden = true;
-  document.querySelector<HTMLElement>('.hero h1')!.textContent = 'Mode uji Penyiap Berkas PSPPI';
+  $('pageTitle').textContent = 'Mode Uji Penyiap Berkas';
   import('./test-mode').then((m) => m.mountTestMode(app));
 } else {
   mountDocStep(app);
