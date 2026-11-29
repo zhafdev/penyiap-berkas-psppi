@@ -16,7 +16,7 @@ Prototipe Perancangan Terpadu Kelompok 7.
 
 ## Tampilan
 
-Tampilan mengikuti situs resmi PSPPI FT UGM (psppi.ft.ugm.ac.id/latar-belakang/): Open Sans 16 px untuk isi, Lora tebal untuk judul dengan garis kuning pendek, header biru #083D62 dengan bilah atas #1A2D42, aksen kuning #FDCB2C, dan footer dua lapis. Font disimpan lokal, tanpa CDN. Font khusus UGM (Gama Serif) tidak disertakan; nama institusi di header memakai Lora huruf kapital. Bilah atas menyatakan bahwa halaman ini prototipe, bukan layanan resmi PSPPI.
+Tampilan mengikuti situs resmi PSPPI FT UGM (psppi.ft.ugm.ac.id/latar-belakang/): Open Sans 16 px untuk isi, Lora tebal untuk judul dengan garis kuning pendek, header biru #083D62 dengan bilah atas #1A2D42, aksen kuning #FDCB2C, dan footer dua lapis. Font disimpan lokal, tanpa CDN. Font khusus UGM (Gama Serif) tidak disertakan; nama institusi di header memakai Lora huruf kapital. Logo UGM (`public/brand/ugm-logo.png`) diambil dari situs PSPPI atas persetujuan tim. Bilah atas menyatakan bahwa halaman ini prototipe, bukan layanan resmi PSPPI.
 
 ## Menjalankan lokal
 

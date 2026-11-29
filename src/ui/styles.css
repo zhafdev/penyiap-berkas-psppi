@@ -38,7 +38,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(-
 .topbar a:hover { color: var(--gold); }
 .mast { background: var(--navy); color: #fff; }
 .mast-in { display: flex; align-items: center; gap: 14px; min-height: 100px; padding-top: 14px; padding-bottom: 14px; }
-.brand-logo img { display: block; width: 64px; height: auto; }
+.brand-logo { flex: none; }
+.brand-logo img { display: block; width: clamp(52px, 12vw, 70px); height: auto; }
 .brand { margin: 0; display: grid; font-family: var(--serif); text-transform: uppercase; font-size: clamp(13px, 2.4vw, 16px); line-height: 1.4; letter-spacing: .02em; }
 .brand span:first-child { font-weight: 700; font-size: clamp(15px, 2.8vw, 19px); }
 
