@@ -46,7 +46,8 @@ const ROWS: [string, string][] = [
 
 describe('format alamat', () => {
   it('singkatan di awal dirapikan: KP.CUKANG, KP. CUKANG, KP CUKANG → Kp. Cukang', () => {
-    for (const s of ['KP.CUKANG', 'KP. CUKANG', 'KP CUKANG', 'kp.cukang']) expect(formatAlamatPart(s)).toBe('Kp. Cukang');
+    for (const s of ['KP.CUKANG', 'KP. CUKANG', 'KP CUKANG', 'kp.cukang', 'KP,CUKANG', 'KP:CUKANG', 'KP·CUKANG', 'KP . CUKANG', 'KP．CUKANG']) expect(formatAlamatPart(s)).toBe('Kp. Cukang');
+    expect(formatAlamatPart('KPU JLAN')).toBe('Kpu Jlan');
   });
   it('Jl., Gg., Dsn., Ds., Perum. juga dirapikan; RT, RW, Romawi, dan nomor berhuruf tetap kapital', () => {
     expect(formatAlamatPart('JL.MERDEKA GG.MELATI NO. 12A')).toBe('Jl. Merdeka Gg. Melati No. 12A');

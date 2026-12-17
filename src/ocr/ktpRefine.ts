@@ -190,7 +190,9 @@ const ROMAN = /^(?=[IVX])X{0,3}(IX|IV|V?I{0,3})$/i;
 export function formatAlamatPart(raw: string): string {
   let s = squash(raw.replace(/\s*,\s*$/, ''));
   if (!s) return '';
-  s = s.replace(/\b(KP|JLN|JL|GG|DSN|DS|PERUM)\b\.?\s*(?=[\p{L}\p{N}])/giu, (_m, a: string) => `${ABBR[a.toUpperCase()]} `);
+  // Pemisah setelah singkatan bisa terbaca titik, koma, titik dua, atau titik tengah ("KP,CUKANG").
+  s = s.replace(/(^|[^\p{L}\p{N}])(KP|JLN|JL|GG|DSN|DS|PERUM)(?:\s*[^\p{L}\p{N}\s]\s*|\s+)(?=[\p{L}\p{N}])/giu,
+    (_m, pre: string, a: string) => `${pre}${ABBR[a.toUpperCase()]} `);
   s = titleCase(s).replace(/\s+\./g, '.');
   return s.split(' ').map((w) => {
     const core = w.replace(/[.,]$/, '');
