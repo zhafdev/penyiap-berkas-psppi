@@ -18,6 +18,30 @@ function lines(text: string, conf = 92, heights: Record<number, number> = {}): O
   });
 }
 
+/**
+ * Baris OCR tiruan dengan geometri e-KTP (kartu 1600 px): kop di tengah kartu, label di kiri,
+ * titik dua di x 440, nilai mulai x 465, baris lanjutan di kolom nilai. Data fiktif.
+ */
+function ktpLines(text: string, conf = 92): OcrLine[] {
+  const CW = 16, GAP = 12, H = 30;
+  const word = (t: string, x: number, y: number, c = conf) => ({ text: t, conf: c, bbox: { x0: x, y0: y, x1: x + t.length * CW, y1: y + H } });
+  const place = (ts: string[], x: number, y: number) => { const out = []; for (const t of ts) { const w = word(t, x, y); out.push(w); x = w.bbox.x1 + GAP; } return out; };
+  return text.trim().split('\n').map((raw, i) => {
+    const t = raw.trim(), y = 60 + i * 52;
+    let words;
+    if (/^(PROVINSI|KABUPATEN|KOTA)\b/.test(t)) {
+      const ts = t.split(/\s+/), w = ts.join(' ').length * CW;
+      words = place(ts, 800 - w / 2, y);
+    } else if (t.includes(':')) {
+      const [label, ...rest] = t.split(':');
+      const indent = /^(RT\/RW|Kel\/Desa|Kecamatan)/.test(label.trim()) ? 90 : 48;
+      words = [...place(label.trim().split(/\s+/), indent, y), word(':', 440, y), ...place(rest.join(':').trim().split(/\s+/).filter(Boolean), 465, y)];
+    } else words = place(t.split(/\s+/), 465, y);
+    const x1 = Math.max(...words.map((w) => w.bbox.x1));
+    return { text: t, conf, bbox: { x0: words[0].bbox.x0, y0: y, x1, y1: y + H }, words };
+  });
+}
+
 const KTP = `
 PROVINSI DAERAH ISTIMEWA YOGYAKARTA
 KABUPATEN SLEMAN
@@ -36,13 +60,14 @@ Kewarganegaraan : WNI
 Berlaku Hingga : SEUMUR HIDUP`;
 
 describe('parser KTP', () => {
-  const k = parseKtp(lines(KTP));
+  const k = parseKtp(ktpLines(KTP));
   it('mengambil NIK, nama, TTL, alamat, kewarganegaraan', () => {
     expect(k.nik?.value).toBe('3404014103850001');
     expect(k.nama?.value).toBe("ADIBA' NUR HASANAH");
     expect(k.tempat?.value).toBe('BANDAR LAMPUNG');
     expect(k.tanggal?.value).toEqual({ y: 1985, m: 3, d: 1 });
-    expect(k.alamat?.value).toBe('Jl. Kaliurang Km 5 No. 12, RT 001/RW 002, Caturtunggal, Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta');
+    // Hanya empat baris KTP (Alamat, RT/RW, Kel/Desa, Kecamatan); tanpa kabupaten/kota dan provinsi dari kop.
+    expect(k.alamat?.value).toBe('Jl. Kaliurang Km 5 No. 12, RT 001/RW 002, Caturtunggal, Depok');
     expect(k.kewarganegaraan?.value).toBe('WNI');
     expect(k.nama?.bbox).not.toBeNull();
   });
@@ -53,14 +78,14 @@ describe('parser KTP', () => {
   });
   it('toleran salah baca OCR (label dan NIK)', () => {
     const noisy = KTP.replace('NIK : 3404014103850001', 'NlK : 34O4O14IO385OOO1').replace('Tempat/Tgl Lahir', 'Tempat/Tgi Lahir').replace('Kewarganegaraan : WNI', 'Kewarganegaraan : WN1');
-    const n = parseKtp(lines(noisy));
+    const n = parseKtp(ktpLines(noisy));
     expect(n.nik?.value).toBe('3404014103850001');
     expect(n.tempat?.value).toBe('BANDAR LAMPUNG');
     expect(n.kewarganegaraan?.value).toBe('WNI');
   });
   it('alamat yang terpotong ke baris berikutnya digabung', () => {
     const t = KTP.replace('Alamat : JL. KALIURANG KM 5 NO. 12', 'Alamat : JL. KALIURANG KM 5\nGG. MELATI NO. 12');
-    expect(parseKtp(lines(t)).alamat?.value).toContain('Jl. Kaliurang Km 5 Gg. Melati No. 12, RT 001/RW 002');
+    expect(parseKtp(ktpLines(t)).alamat?.value).toBe('Jl. Kaliurang Km 5 Gg. Melati No. 12, RT 001/RW 002, Caturtunggal, Depok');
   });
 });
 
@@ -109,7 +134,7 @@ Sarjana Teknik`, 92, { 1: 48 }));
 
 describe('klasifikasi dokumen (peringatan, bukan pemblokiran)', () => {
   it('KTP dikenali, termasuk pekerjaan PELAJAR/MAHASISWA (bukan kartu mahasiswa)', () => {
-    expect(classify('ktp', { lines: lines(KTP) })[0].status).toBe('lolos');
+    expect(classify('ktp', { lines: ktpLines(KTP) })[0].status).toBe('lolos');
   });
   it('kartu tanda mahasiswa diunggah sebagai KTP', () => {
     const r = classify('ktp', { lines: lines('KARTU TANDA MAHASISWA\nUNIVERSITAS CONTOH\nNIM 12/345678/TK/12345') });

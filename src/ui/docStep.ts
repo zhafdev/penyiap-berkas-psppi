@@ -7,6 +7,7 @@ import { renderPage, type PageJob, type Rotation } from '../docs/render';
 import type { CheckItem } from '../core/result';
 import { classify } from '../ocr/classify';
 import { recognize, warmupOcr } from '../ocr/engine';
+import { readKtp } from '../ocr/ktpRead';
 import { bus } from './bus';
 import { openCrop } from './cropDialog';
 import { esc, renderChecklist, renderGroupedItems, toast } from './dom';
@@ -191,7 +192,10 @@ export function mountDocStep(root: HTMLElement) {
       const page = await recognize(image);
       if (run !== s.run) return;
       s.ocrItems = classify(kind as 'ijazah' | 'ktp' | 'skl', page);
-      bus.emit('ocr', { kind, page, image });
+      // KTP: baca ulang area NIK, RT/RW, dan alamat (pass kedua); gagal → hasil pass pertama, ditandai cek ulang.
+      const ktp = kind === 'ktp' ? (await readKtp(image, page)).data : undefined;
+      if (run !== s.run) return;
+      bus.emit('ocr', { kind, page, image, ktp });
     } catch (e) {
       if (run !== s.run) return;
       s.ocrItems = [{ id: 'jenis', status: 'cek', title: 'Tulisan belum bisa dibaca otomatis', detail: e instanceof Error ? e.message : String(e) }];

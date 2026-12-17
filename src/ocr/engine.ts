@@ -96,5 +96,80 @@ export function recognize(page: AnyCanvas): Promise<OcrPage> {
   return job;
 }
 
+/** Satu area yang dibaca ulang dengan pengaturan khusus. */
+export interface RegionJob {
+  key: string;
+  image: AnyCanvas;
+  /** '7' = satu baris, '6' = satu blok. */
+  psm: '6' | '7';
+  whitelist?: string;
+  /** 'eng' untuk deretan angka (NIK); selain itu bahasa bawaan (ind + eng). */
+  lang?: 'eng';
+}
+export interface RegionRead { key: string; text: string; conf: number; lines: OcrLine[] }
+
+const DEFAULT_LANGS = 'ind+eng';
+
+/**
+ * Kanvas abu-abu → PGM (P5). tesseract.js mengodekan kanvas menjadi PNG dulu, yang bisa memakan
+ * ±1 detik per potongan; PGM tanpa kompresi dibaca langsung oleh Leptonica dengan piksel yang sama.
+ */
+export function toPgm(c: AnyCanvas): Uint8Array {
+  const { width: w, height: h } = c;
+  const d = ctx2d(c).getImageData(0, 0, w, h).data;
+  const head = new TextEncoder().encode(`P5\n${w} ${h}\n255\n`);
+  const out = new Uint8Array(head.length + w * h);
+  out.set(head);
+  for (let i = 0, o = head.length; i < d.length; i += 4, o++) out[o] = d[i];
+  return out;
+}
+
+/**
+ * Pass kedua: membaca beberapa potongan kecil (misalnya kolom nilai KTP) lewat antrian yang sama.
+ * PSM dan whitelist dikirim per panggilan sehingga dipulihkan otomatis oleh tesseract.js. Untuk
+ * bahasa eng, worker diinisialisasi ulang lalu dikembalikan ke ind + eng di `finally`; inisialisasi
+ * ulang juga mengembalikan semua parameter ke bawaan. Jika ada yang gagal, worker dibuat ulang
+ * supaya OCR berikutnya (misalnya ijazah) memakai pengaturan semula.
+ */
+export function recognizeRegions(jobs: RegionJob[]): Promise<RegionRead[]> {
+  const job = queue.then(async () => {
+    const w = await getWorker();
+    const out: RegionRead[] = [];
+    let switched = false, failed = false;
+    const read = async (j: RegionJob) => {
+      const input = toPgm(j.image);
+      const opts: Record<string, string> = { tessedit_pageseg_mode: j.psm };
+      if (j.whitelist) opts.tessedit_char_whitelist = j.whitelist;
+      const { data } = await guarded(w.recognize(input as never, opts as never, { blocks: true, text: true }), JOB_TIMEOUT, 'Membaca ulang KTP');
+      const lines: OcrLine[] = [];
+      for (const b of data.blocks ?? []) for (const p of b.paragraphs) for (const l of p.lines) {
+        lines.push({ text: l.text.replace(/\s+/g, ' ').trim(), conf: l.confidence, bbox: l.bbox, words: l.words.map((wd) => ({ text: wd.text, conf: wd.confidence, bbox: wd.bbox })) });
+      }
+      out.push({ key: j.key, text: (data.text ?? '').replace(/\s+/g, ' ').trim(), conf: data.confidence ?? 0, lines: lines.filter((l) => l.text) });
+    };
+    try {
+      for (const j of jobs.filter((x) => !x.lang)) await read(j);
+      const eng = jobs.filter((x) => x.lang === 'eng');
+      if (eng.length) {
+        switched = true;
+        await guarded(w.reinitialize('eng'), INIT_TIMEOUT, 'Menyiapkan OCR angka');
+        for (const j of eng) await read(j);
+      }
+      return out;
+    } catch (e) {
+      failed = true;
+      throw e;
+    } finally {
+      if (failed) await resetWorker();
+      else if (switched) {
+        try { await guarded(w.reinitialize(DEFAULT_LANGS), INIT_TIMEOUT, 'Memulihkan OCR'); }
+        catch { await resetWorker(); }
+      }
+    }
+  });
+  queue = job.catch(() => {});
+  return job;
+}
+
 /** Memuat worker dan data bahasa lebih awal (tanpa data pengguna). */
 export function warmupOcr() { getWorker().catch(() => {}); }

@@ -46,6 +46,8 @@ Tes e2e (Playwright terhadap build produksi), termasuk DR-08. Jalankan `npx play
 npm run test:e2e
 ```
 
+Tes OCR KTP (`tests/e2e/ocr-ktp.spec.ts`) menjalankan OCR sungguhan di peramban pada KTP sintetis berdata fiktif (motif latar, pas foto, NIK dengan digit 5 dan 6, RW 009) dan memeriksa NIK dan alamat persis.
+
 Tes DR-08 (`tests/e2e/dr08-network.spec.ts`) menjalankan seluruh alur dengan berkas fiktif yang dibuat di dalam halaman: KTP, ijazah, PDF SKL, foto, isian, dan unduh ZIP. Tes ini mencatat semua request, termasuk dari Web Worker, dan **gagal** jika:
 - ada request ke asal lain;
 - ada request selain GET atau request yang membawa body;
@@ -137,6 +139,9 @@ Ambang berikut baru diuji pada data sintetis. Hasilnya berupa indikasi "Perhatik
 **OCR**
 - tesseract.js (ind + eng, LSTM `best_int`) di worker, dimuat saat dokumen pertama masuk.
 - Jika worker macet atau crash (misalnya kehabisan memori), OCR dibatasi waktu, worker dibuat ulang, dan dicoba sekali lagi. Jika tetap gagal, statusnya menjadi "Cek sendiri".
+- KTP dibaca dua tahap. Pass pertama (seluruh halaman) mencari label dan posisi baris. Pass kedua membaca ulang area nilai NIK, RT/RW, Alamat, Kel/Desa, dan Kecamatan: dipotong dari kanvas asli mulai setelah titik dua sampai sebelum pas foto (batas kanan dari proporsi kartu dan posisi label/kop), diperbesar dengan interpolasi halus, abu-abu tanpa binarisasi. NIK (eng, satu baris, hanya angka) dan RT/RW (satu baris, angka dan "/") dibaca pada 3 skala lalu divoting per digit; Alamat, Kel/Desa, dan Kecamatan dibaca sebagai blok dan diambil teks yang paling disepakati. Tiga varian tambahan (kontras berbeda) hanya dibaca untuk area yang belum sepakat. Baris yang labelnya tidak terbaca diperkirakan dari jarak antarbaris.
+- Tanggal lahir hanya dipakai untuk memilih di antara digit NIK yang benar-benar terbaca, tidak pernah mengganti digit. Bacaan yang tidak sepakat, atau pass kedua yang gagal (dipakai hasil pass pertama), ditandai "cek ulang". Parameter tesseract dan bahasa dipulihkan setelah pass kedua; jika gagal, worker dibuat ulang.
+- Alamat hanya dari empat baris KTP (Alamat, RT/RW, Kel/Desa, Kecamatan), tanpa kabupaten/kota dan provinsi dari kop, title case dengan singkatan dirapikan (Kp., Jl., Gg., Dsn., Ds., Perum.). Kata di area pas foto, token simbol, kata yang terpisah jauh, dan kata dengan tinggi tidak wajar dibuang.
 
 ## Mode uji (Bab V laporan)
 
@@ -163,7 +168,7 @@ src/
   rules/        rules.json + validator
   photo/        background, metrics, pipeline (murni), checks, detect, session, worker, client
   docs/         plan (batas resolusi), fit (kompresi), pdf, render, load (pdf.js, HEIC), worker
-  ocr/          engine (tesseract), ktpParser, ijazahParser, classify
+  ocr/          engine (tesseract), ktpParser, ktpLayout, ktpRefine, ktpRead, ijazahParser, classify
   biodata/      fields (formatter + validator), dates, diff, crossCheck
   test-mode/    mode uji: csv, labels, metrics, evaluate, timeStudy
   core/         tipe hasil pemeriksaan (Lolos / Perbaiki / Perhatikan / Cek sendiri), nama file

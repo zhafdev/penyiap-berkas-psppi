@@ -1,9 +1,11 @@
 import type { DocKind } from '../docs/plan';
+import type { KtpData } from '../ocr/ktpParser';
 import type { OcrPage } from '../ocr/types';
 import type { AnyCanvas } from '../util/canvas';
 
 /** Pesan antarbagian halaman (hanya di memori). */
-export interface OcrEvent { kind: DocKind; page: OcrPage | null; image: AnyCanvas | null }
+/** `ktp`: hasil baca KTP dua tahap (pass kedua per area); jika ada, dipakai menggantikan parser pass pertama. */
+export interface OcrEvent { kind: DocKind; page: OcrPage | null; image: AnyCanvas | null; ktp?: KtpData }
 export interface DocEvent { kind: DocKind; ready: boolean }
 
 type Map_ = { ocr: OcrEvent; doc: DocEvent };

@@ -24,6 +24,8 @@ interface Field {
   bbox: BBox | null;
   from: 'ijazah' | 'ktp' | null;
   candidates: Extracted[];
+  /** Wajib dicek ulang (misalnya bacaan NIK tidak sepakat). */
+  review: boolean;
 }
 
 interface RowDef { key: Key; no: string; label: string; hint: string; type?: 'text' | 'date' | 'select' | 'textarea'; inputmode?: string; placeholder?: string }
@@ -47,7 +49,7 @@ const LOW = rules.ocr.lowConf;
 
 export function mountBiodataStep(root: HTMLElement) {
   const f = {} as Record<Key, Field>;
-  for (const r of ROWS) f[r.key] = { raw: '', src: 'diketik', conf: null, bbox: null, from: null, candidates: [] };
+  for (const r of ROWS) f[r.key] = { raw: '', src: 'diketik', conf: null, bbox: null, from: null, candidates: [], review: false };
   f.wn.raw = 'WNI'; f.wn.src = 'otomatis';
 
   let ij: IjazahData | null = null, kt: KtpData | null = null;
@@ -126,7 +128,7 @@ export function mountBiodataStep(root: HTMLElement) {
   function renderField(k: Key) {
     const fd = f[k];
     const e = evalField(k);
-    const low = fd.conf !== null && fd.conf < LOW && fd.src !== 'diketik';
+    const low = fd.src !== 'diketik' && ((fd.conf !== null && fd.conf < LOW) || fd.review);
     el(`[data-src="${k}"]`).innerHTML = fd.src === 'diketik' && !fd.raw ? ''
       : `${esc(SRC_LABEL[fd.src])}${fd.conf !== null && fd.src !== 'diketik' ? ` · yakin ${Math.round(fd.conf)}%` : ''}${low ? ' · <b class="low">cek ulang</b>' : ''}`;
     // potongan gambar asal untuk isian berkeyakinan rendah
@@ -237,7 +239,7 @@ export function mountBiodataStep(root: HTMLElement) {
   function fill(k: Key, e: Extracted | undefined, from: 'ijazah' | 'ktp', candidates: Extracted[] = []) {
     const fd = f[k];
     if (!e || (fd.src === 'diketik' && fd.raw)) return; // jangan menimpa yang diketik pengguna
-    fd.raw = e.value; fd.src = from; fd.conf = e.conf; fd.bbox = e.bbox; fd.from = from; fd.candidates = candidates;
+    fd.raw = e.value; fd.src = from; fd.conf = e.conf; fd.bbox = e.bbox; fd.from = from; fd.candidates = candidates; fd.review = !!e.review;
     inp(k).value = e.value;
   }
   function applyOcr() {
@@ -259,11 +261,11 @@ export function mountBiodataStep(root: HTMLElement) {
     renderAll();
   }
 
-  bus.on('ocr', ({ kind, page, image }) => {
+  bus.on('ocr', ({ kind, page, image, ktp }) => {
     if (kind !== 'ijazah' && kind !== 'ktp') return;
     if (image) images[kind] = image; else delete images[kind];
     if (kind === 'ijazah') { ij = page ? parseIjazah(page.lines) : null; ijLines = page ? page.lines : null; }
-    else kt = page ? parseKtp(page.lines) : null;
+    else kt = page ? ktp ?? parseKtp(page.lines, page.width) : null;
     const read = [ij ? 'ijazah' : '', kt ? 'KTP' : ''].filter(Boolean);
     el('#bioOcr').textContent = read.length ? `Terisi otomatis dari ${read.join(' dan ')}. Periksa isian bertanda "cek ulang".` : 'Unggah ijazah dan KTP di Langkah 1 supaya isian terisi otomatis.';
     applyOcr();
@@ -275,7 +277,7 @@ export function mountBiodataStep(root: HTMLElement) {
     const t = e.target as HTMLInputElement;
     const k = t.dataset.k as Key | undefined;
     if (!k) return;
-    f[k].raw = t.value; f[k].src = 'diketik'; f[k].conf = null; f[k].bbox = null;
+    f[k].raw = t.value; f[k].src = 'diketik'; f[k].conf = null; f[k].bbox = null; f[k].review = false;
     renderField(k);
     if (k === 'tanggal') renderField('nik');
     if (k === 'kodepos') renderField('alamat');

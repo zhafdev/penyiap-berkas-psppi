@@ -3,7 +3,7 @@ import { loadFile } from '../docs/load';
 import { renderPage } from '../docs/render';
 import { recognize } from '../ocr/engine';
 import { parseIjazah } from '../ocr/ijazahParser';
-import { parseKtp } from '../ocr/ktpParser';
+import { readKtp } from '../ocr/ktpRead';
 import { noFaceChecks, photoChecks } from '../photo/checks';
 import { decodeImage, PhotoEngine } from '../photo/client';
 import { rules } from '../rules';
@@ -206,10 +206,12 @@ export function mountTestMode(root: HTMLElement) {
       const t0 = performance.now();
       try {
         const lf = await loadFile(f);
-        const page = await recognize(renderPage(lf.pages[0], rules.ocr.renderLongSide));
+        const image = renderPage(lf.pages[0], rules.ocr.renderLongSide);
+        const page = await recognize(image);
         let pred: OcrRun['pred'];
         if (jenis === 'ktp') {
-          const d = parseKtp(page.lines);
+          // Sama dengan aplikasi: pass pertama lalu baca ulang per area.
+          const d = (await readKtp(image, page)).data;
           pred = { nama: d.nama?.value, tempat: d.tempat?.value, tanggal: d.tanggal ? fmtShort(d.tanggal.value) : undefined, nik: d.nik?.value };
         } else {
           const d = parseIjazah(page.lines);

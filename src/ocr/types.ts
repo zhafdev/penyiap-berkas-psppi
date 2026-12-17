@@ -11,6 +11,8 @@ export interface Extracted<T = string> {
   conf: number;
   /** Kotak area asal di halaman OCR, untuk potongan gambar pembanding. */
   bbox: BBox | null;
+  /** Wajib dicek ulang walaupun keyakinannya tinggi (misalnya bacaan tidak sepakat). */
+  review?: boolean;
 }
 
 export const unionBox = (bs: BBox[]): BBox | null => bs.length
