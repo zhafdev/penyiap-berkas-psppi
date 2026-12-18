@@ -18,7 +18,8 @@ export function classify(kind: Kind, page: Pick<OcrPage, 'lines'>): CheckItem[] 
   if (t.replace(/\s/g, '').length < 20) {
     return [item('jenis', 'cek', 'Isi dokumen belum bisa dibaca alat', 'Tulisan terlalu sedikit atau buram untuk dikenali.')];
   }
-  for (const w of R.warn) if (re(w.pola).test(t)) out.push(item('jenis', 'perhatikan', w.judul, w.pesan, `Pastikan yang diunggah adalah ${rules.documents.items[kind].label}.`));
+  // `kecuali`: peringatan dilewati jika pola ini juga terbaca (misalnya ijazah yang jelas menyebut SARJANA).
+  for (const w of R.warn) if (re(w.pola).test(t) && !('kecuali' in w && w.kecuali && re(w.kecuali).test(t))) out.push(item('jenis', 'perhatikan', w.judul, w.pesan, `Pastikan yang diunggah adalah ${rules.documents.items[kind].label}.`));
   if (kind === 'ijazah') {
     const I = C.ijazah;
     if (re(I.foreign).test(t) && !re(I.local).test(t) && !re(I.equivalence).test(t)) {

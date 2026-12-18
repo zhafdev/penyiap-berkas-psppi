@@ -453,7 +453,9 @@
       "expectMsg": "Tidak ditemukan kata IJAZAH atau SARJANA.",
       "warn": [
         {
-          "pola": "MAGISTER|DOKTOR|\\bMASTER\\b|DOCTOR|M\\.\\s?T\\.|M\\.\\s?ENG|M\\.\\s?SC",
+          "pola": "MAGISTER|DOKTOR|\\bMASTER\\b|DOCTOR",
+          "kecuali": "(?<!PASCA)SARJANA|BACHELOR",
+          "catatan": "Singkatan gelar (M.T., M.Eng., Dr.) tidak dipakai karena di ijazah S1 muncul sebagai gelar pejabat penandatangan. Tidak diperingatkan jika dokumen menyebut jenjang sarjana; PASCASARJANA tidak dihitung.",
           "pesan": "Terdeteksi kata magister/doktor. Ketentuan meminta ijazah S1.",
           "judul": "Ijazah keliru: tampak ijazah S2/S3"
         },

@@ -149,6 +149,22 @@ describe('klasifikasi dokumen (peringatan, bukan pemblokiran)', () => {
     const r = classify('ijazah', { lines: lines('UNIVERSITAS CONTOH\nIJAZAH\nMAGISTER TEKNIK\nJONI ISKANDAR') });
     expect(r.some((i) => i.title.includes('S2/S3'))).toBe(true);
   });
+  it('ijazah S1 dengan penandatangan bergelar M.T., M.Eng., dan Dr. tidak dianggap S2/S3', () => {
+    const r = classify('ijazah', { lines: lines(`UNIVERSITAS CONTOH NUSANTARA
+IJAZAH
+diberikan gelar Sarjana Teknik (S.T.)
+JONI ISKANDAR
+Dekan
+Ir. Budi Santoso, S.T., M.T.
+Rektor
+Prof. Dr. Ani Lestari, M.Eng., M.Sc.`) });
+    expect(r.some((i) => i.title.includes('S2/S3'))).toBe(false);
+    expect(r[0].status).toBe('lolos');
+  });
+  it('ijazah magister dari Sekolah Pascasarjana tetap diperingatkan (PASCASARJANA bukan sarjana)', () => {
+    const r = classify('ijazah', { lines: lines('UNIVERSITAS CONTOH\nSEKOLAH PASCASARJANA\nIJAZAH\ngelar Magister Teknik (M.T.)\nJONI ISKANDAR') });
+    expect(r.some((i) => i.title.includes('S2/S3'))).toBe(true);
+  });
   it('ijazah terjemahan', () => {
     const r = classify('ijazah', { lines: lines('TRANSLATION OF DIPLOMA\nBACHELOR OF ENGINEERING\nsworn translator') });
     expect(r.some((i) => i.title.includes('terjemahan'))).toBe(true);
